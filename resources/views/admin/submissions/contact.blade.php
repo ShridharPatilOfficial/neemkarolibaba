@@ -67,6 +67,26 @@ const submissions = @json($submissions->items());
 function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
+// Readable IP details (location, network, device) from the site's visitor log
+const ipInfo = @json((object) $ipInfo);
+function ipBlock(ip) {
+    if (!ip) return '';
+    const info = ipInfo[ip] || null;
+    let rows = '';
+    if (info) {
+        if (info.location) rows += `<div><i class="fas fa-map-marker-alt text-orange-500 w-4"></i> ${esc(info.flag)} ${esc(info.location)}</div>`;
+        if (info.isp) rows += `<div><i class="fas fa-network-wired text-blue-500 w-4"></i> ${esc(info.isp)}`
+            + (info.hosting ? ` <span class="ml-1 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">Hosting / VPN — often spam</span>` : '')
+            + `</div>`;
+        if (info.device) rows += `<div><i class="fas fa-mobile-alt text-emerald-500 w-4"></i> ${esc(info.device)}</div>`;
+    }
+    if (!rows) rows = `<div class="text-gray-500"><i class="fas fa-question-circle text-gray-400 w-4"></i> Location not available for this IP</div>`;
+    const lookup = `<a href="https://ipinfo.io/${encodeURIComponent(ip)}" target="_blank" rel="noopener noreferrer" class="text-purple-600 hover:underline">Look up ↗</a>`;
+    return `<div><span class="font-semibold text-gray-600 block mb-1">Visitor details:</span>
+        <div class="bg-gray-50 rounded-lg p-3 space-y-1 text-gray-700">${rows}
+            <div class="text-xs text-gray-400 pt-1">IP <span class="font-mono">${esc(ip)}</span>${info && info.seen ? ' · last visit ' + esc(info.seen) : ''} · ${lookup}</div>
+        </div></div>`;
+}
 function showDetail(id) {
     const sub = submissions.find(s => s.id === id);
     if (!sub) return;
@@ -74,8 +94,8 @@ function showDetail(id) {
         <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Name:</span><span class="text-gray-800">${esc(sub.first_name)} ${esc(sub.last_name)}</span></div>
         <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Email:</span><span class="text-gray-800">${esc(sub.email)}</span></div>
         <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Phone:</span><span class="font-mono text-gray-800">${esc(sub.phone || '-')}</span></div>
-        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">IP:</span><span class="font-mono text-gray-500 text-xs">${esc(sub.ip_address || '-')}</span></div>
         <div><span class="font-semibold text-gray-600 block mb-1">Message:</span><p class="bg-gray-50 rounded-lg p-3 text-gray-700 leading-relaxed" style="white-space:pre-line;overflow-wrap:anywhere;">${esc(sub.message)}</p></div>
+        ${ipBlock(sub.ip_address)}
     `;
     document.getElementById('detailModal').classList.remove('hidden');
 }
