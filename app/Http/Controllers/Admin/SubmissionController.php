@@ -11,14 +11,14 @@ class SubmissionController extends Controller
 {
     public function joinUs(Request $request)
     {
-        $submissions = JoinUsSubmission::orderByDesc('created_at')->paginate(20);
+        $submissions = JoinUsSubmission::orderByDesc('created_at')->paginate(50);
         JoinUsSubmission::where('is_read', false)->update(['is_read' => true]);
         return view('admin.submissions.join-us', compact('submissions'));
     }
 
     public function contact(Request $request)
     {
-        $submissions = ContactSubmission::orderByDesc('created_at')->paginate(20);
+        $submissions = ContactSubmission::orderByDesc('created_at')->paginate(50);
         ContactSubmission::where('is_read', false)->update(['is_read' => true]);
         return view('admin.submissions.contact', compact('submissions'));
     }

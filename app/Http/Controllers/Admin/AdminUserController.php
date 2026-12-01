@@ -11,7 +11,7 @@ class AdminUserController extends Controller
 {
     public function index()
     {
-        $users = AdminUser::orderBy('name')->get();
+        $users = AdminUser::orderBy('name')->paginate(50);
         return view('admin.users.index', compact('users'));
     }
 

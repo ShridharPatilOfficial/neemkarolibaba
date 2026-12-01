@@ -11,7 +11,7 @@ class PresidentMessageController extends Controller
 {
     public function index()
     {
-        $messages = PresidentMessage::all();
+        $messages = PresidentMessage::orderBy('id')->paginate(50);
         return view('admin.president.index', compact('messages'));
     }
 

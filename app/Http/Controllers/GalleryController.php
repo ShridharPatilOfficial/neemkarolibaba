@@ -9,7 +9,7 @@ class GalleryController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 25;
+        $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 50;
         $page    = (int) $request->get('page', 1);
         $total   = GalleryItem::where('is_active', true)->count();
         $items   = GalleryItem::where('is_active', true)

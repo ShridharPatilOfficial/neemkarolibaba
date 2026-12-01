@@ -15,7 +15,7 @@ class DocumentController extends Controller
     public function index()
     {
         // Admin sees ALL documents (active and inactive)
-        $documents = Document::orderBy('sort_order')->get();
+        $documents = Document::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.documents.index', compact('documents'));
     }
 
@@ -102,9 +102,10 @@ class DocumentController extends Controller
 
     public function reorder(Request $request)
     {
-        $ids = $request->input('ids', []);
+        $ids    = $request->input('ids', []);
+        $offset = max(0, (int) $request->input('offset', 0)); // rows before this page
         foreach ($ids as $index => $id) {
-            Document::where('id', $id)->update(['sort_order' => $index + 1]);
+            Document::where('id', $id)->update(['sort_order' => $offset + $index + 1]);
         }
         return response()->json(['ok' => true]);
     }

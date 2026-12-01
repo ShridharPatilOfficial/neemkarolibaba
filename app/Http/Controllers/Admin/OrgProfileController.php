@@ -10,7 +10,7 @@ class OrgProfileController extends Controller
 {
     public function index()
     {
-        $profiles = OrgProfile::orderBy('sort_order')->orderBy('sl_no')->get();
+        $profiles = OrgProfile::orderBy('sort_order')->orderBy('sl_no')->paginate(50);
         return view('admin.org-profile.index', compact('profiles'));
     }
 

@@ -14,7 +14,7 @@ class TaxBadgeController extends Controller
 
     public function index()
     {
-        $badges = TaxBadge::with('document')->orderBy('sort_order')->orderBy('id')->get();
+        $badges = TaxBadge::with('document')->orderBy('sort_order')->orderBy('id')->paginate(50);
         return view('admin.tax-badges.index', compact('badges'));
     }
 

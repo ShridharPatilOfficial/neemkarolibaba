@@ -7,22 +7,14 @@ class EventsController extends Controller
 {
     public function index(Request $request)
     {
-        $currentYear = (int) now()->format('Y');
-        $year        = $request->input('year') ? (int) $request->input('year') : $currentYear;
-        $perPage     = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 25;
+        $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 50;
 
         $items = Event::where('is_active', true)
-            ->where('post_year', $year)
-            ->latest()
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
             ->paginate($perPage)
             ->withQueryString();
 
-        $availYears = Event::where('is_active', true)
-            ->selectRaw('post_year as y')
-            ->groupBy('post_year')
-            ->orderByDesc('post_year')
-            ->pluck('y');
-
-        return view('events', compact('items', 'availYears', 'year', 'currentYear', 'perPage'));
+        return view('events', compact('items', 'perPage'));
     }
 }

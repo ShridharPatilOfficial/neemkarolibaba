@@ -77,7 +77,7 @@
         {{-- Load More --}}
         @if($hasMore)
         <div class="text-center mt-12" id="load-more-wrapper">
-            <button id="load-more-btn" data-page="2" data-url="{{ route('gallery') }}"
+            <button id="load-more-btn" data-page="2" data-url="{{ route('gallery') }}?per_page={{ $perPage }}"
                     class="inline-flex items-center gap-2 bg-purple-900 hover:bg-purple-800 text-white font-bold py-3 px-8 rounded-xl transition shadow-lg">
                 <i class="fas fa-plus-circle"></i> Load More
             </button>
@@ -181,7 +181,7 @@ async function loadMore() {
     loadBtn.disabled = true;
     loadBtn.style.opacity = '0.5';
     try {
-        const res  = await fetch(`${loadBtn.dataset.url}?page=${page}`, { headers: {'X-Requested-With':'XMLHttpRequest'} });
+        const res  = await fetch(`${loadBtn.dataset.url}&page=${page}`, { headers: {'X-Requested-With':'XMLHttpRequest'} });
         const data = await res.json();
         if (data.html) {
             const tmp = document.createElement('div');

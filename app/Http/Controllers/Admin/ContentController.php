@@ -28,30 +28,26 @@ class ContentController extends Controller
 
     public function index(string $type)
     {
-        $cfg         = $this->resolve($type);
-        $currentYear = (int) now()->format('Y');
-        $year        = request('year') ? (int) request('year') : $currentYear;
+        $cfg = $this->resolve($type);
 
-        $query = ($cfg['model'])::orderBy('sort_order')->orderBy('id')
-                    ->where('post_year', $year);
+        $query = ($cfg['model'])::orderBy('sort_order')->orderByDesc('created_at');
 
         if ($status = request('status')) {
             $query->where('is_active', $status === 'active');
         }
 
-        $items      = $query->paginate(20)->withQueryString();
-        $availYears = ($cfg['model'])::selectRaw('post_year as y')
-            ->groupBy('post_year')->orderByDesc('post_year')->pluck('y');
+        $items = $query->paginate(50)->withQueryString();
 
-        return view('admin.content.index', compact('items', 'type', 'cfg', 'availYears', 'year', 'currentYear'));
+        return view('admin.content.index', compact('items', 'type', 'cfg'));
     }
 
     public function reorder(Request $request, string $type): \Illuminate\Http\JsonResponse
     {
         $cfg = $this->resolve($type);
-        $ids = $request->input('ids', []);
+        $ids    = $request->input('ids', []);
+        $offset = max(0, (int) $request->input('offset', 0)); // rows before this page
         foreach ($ids as $position => $id) {
-            ($cfg['model'])::where('id', $id)->update(['sort_order' => $position]);
+            ($cfg['model'])::where('id', $id)->update(['sort_order' => $offset + $position]);
         }
         return response()->json(['ok' => true]);
     }
@@ -59,7 +55,7 @@ class ContentController extends Controller
     public function create(string $type)
     {
         $cfg       = $this->resolve($type);
-        $nextOrder = $this->nextSortOrder($cfg['model'], ['post_year' => (int) now()->format('Y')]);
+        $nextOrder = $this->nextSortOrder($cfg['model']);
         return view('admin.content.form', ['item' => null, 'type' => $type, 'cfg' => $cfg, 'nextOrder' => $nextOrder]);
     }
 
@@ -67,8 +63,7 @@ class ContentController extends Controller
     {
         $cfg       = $this->resolve($type);
         $data      = $this->validated($request);
-        $scope     = ['post_year' => $data['post_year']];
-        $nextOrder = $this->nextSortOrder($cfg['model'], $scope); // before insert
+        $nextOrder = $this->nextSortOrder($cfg['model']); // before insert
 
         $data['image_url'] = null;
         if ($request->hasFile('image')) {
@@ -76,7 +71,7 @@ class ContentController extends Controller
         }
 
         $item = ($cfg['model'])::create($data);
-        $this->swapSortOrderIfConflict($cfg['model'], $item->id, $data['sort_order'], $nextOrder, $scope);
+        $this->swapSortOrderIfConflict($cfg['model'], $item->id, $data['sort_order'], $nextOrder);
 
         return redirect()->route('admin.content.index', $type)->with('success', $cfg['label'] . ' added successfully.');
     }
@@ -94,7 +89,6 @@ class ContentController extends Controller
         $item     = ($cfg['model'])::findOrFail($id);
         $oldOrder = $item->sort_order;
         $data     = $this->validated($request);
-        $scope    = ['post_year' => $data['post_year']];
 
         if ($request->hasFile('image')) {
             if ($item->image_url) Storage::disk('public')->delete($item->image_url);
@@ -104,7 +98,7 @@ class ContentController extends Controller
         }
 
         $item->update($data);
-        $this->swapSortOrderIfConflict($cfg['model'], $item->id, $data['sort_order'], $oldOrder, $scope);
+        $this->swapSortOrderIfConflict($cfg['model'], $item->id, $data['sort_order'], $oldOrder);
 
         return redirect()->route('admin.content.index', $type)->with('success', $cfg['label'] . ' updated successfully.');
     }
@@ -126,11 +120,9 @@ class ContentController extends Controller
             'image'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'youtube_url' => ['nullable', 'url', 'max:300'],
             'sort_order'  => ['integer', 'min:0'],
-            'post_year'   => ['required', 'integer', 'min:2000', 'max:2100'],
             'is_active'   => ['boolean'],
         ]) + [
             'sort_order' => $request->input('sort_order', 0),
-            'post_year'  => $request->input('post_year', (int) now()->format('Y')),
             'is_active'  => $request->boolean('is_active'),
         ];
     }

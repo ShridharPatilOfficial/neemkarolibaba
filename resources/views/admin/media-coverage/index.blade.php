@@ -4,29 +4,20 @@
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <p class="text-gray-500 text-sm">News, TV, and online media coverage · drag rows to reorder</p>
     <div class="flex items-center gap-2 flex-wrap">
-        {{-- Year filter (always visible, default = current year) --}}
-        <select onchange="location.href=this.value" class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-400 bg-white">
-            @for($y = $currentYear + 2; $y >= $currentYear - 10; $y--)
-            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('category','status'), ['year' => $y])) }}"
-                {{ $year == $y ? 'selected' : '' }}>
-                {{ $y }}{{ $y == $currentYear ? ' (Current)' : '' }}
-            </option>
-            @endfor
-        </select>
         {{-- Category filter --}}
         <select onchange="location.href=this.value" class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-400 bg-white">
-            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(['year' => $year]) }}">All Categories</option>
+            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(request()->only('status')) }}">All Categories</option>
             @foreach(['news'=>'News','tv'=>'TV / Video','online'=>'Online','magazine'=>'Magazine'] as $k => $v)
-            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(['year' => $year, 'category' => $k]) }}"
+            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('status'), ['category' => $k])) }}"
                 {{ request('category') == $k ? 'selected' : '' }}>{{ $v }}</option>
             @endforeach
         </select>
         {{-- Status filter --}}
         <select onchange="location.href=this.value" class="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-purple-400 bg-white">
-            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('category'), ['year' => $year])) }}">All Status</option>
-            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('category'), ['year' => $year, 'status' => 'active'])) }}"
+            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(request()->only('category')) }}">All Status</option>
+            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('category'), ['status' => 'active'])) }}"
                 {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
-            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('category'), ['year' => $year, 'status' => 'inactive'])) }}"
+            <option value="{{ route('admin.media-coverage.index') }}?{{ http_build_query(array_merge(request()->only('category'), ['status' => 'inactive'])) }}"
                 {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
         </select>
         <a href="{{ route('admin.media-coverage.create') }}" class="bg-purple-900 hover:bg-purple-800 text-white font-bold py-2 px-4 rounded-lg text-sm transition">
@@ -60,7 +51,7 @@
                 <th class="py-3 px-4 text-right text-gray-600 font-semibold">Actions</th>
             </tr>
         </thead>
-        <tbody id="sortable-body" data-reorder-url="{{ route('admin.media-coverage.reorder') }}">
+        <tbody id="sortable-body" data-reorder-url="{{ route('admin.media-coverage.reorder') }}" data-offset="{{ max(0, ($coverages->firstItem() ?? 1) - 1) }}">
             @forelse($coverages as $c)
             @php
                 $catColors = ['news'=>'bg-blue-100 text-blue-700','tv'=>'bg-red-100 text-red-700','online'=>'bg-green-100 text-green-700','magazine'=>'bg-purple-100 text-purple-700'];
@@ -104,7 +95,7 @@
             <tr>
                 <td colspan="9" class="py-16 text-center text-gray-400">
                     <i class="fas fa-calendar-times text-4xl mb-3 block text-gray-200"></i>
-                    No media coverage found for <strong>{{ $year }}</strong>.
+                    No media coverage found.
                     <a href="{{ route('admin.media-coverage.create') }}" class="text-purple-600 hover:underline ml-1">Add one?</a>
                 </td>
             </tr>
@@ -133,7 +124,7 @@
             fetch(tbody.dataset.reorderUrl, {
                 method: 'POST',
                 headers: {'Content-Type':'application/json','X-CSRF-TOKEN': csrfToken()},
-                body: JSON.stringify({ ids })
+                body: JSON.stringify({ ids, offset: parseInt(tbody.dataset.offset || '0', 10) })
             }).then(r => {
                 if (!r.ok) console.warn('Reorder save failed', r.status);
             }).catch(e => console.warn('Reorder error', e));

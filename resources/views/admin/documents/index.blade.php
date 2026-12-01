@@ -29,7 +29,7 @@
                 <th class="py-3 px-4 text-right text-gray-600 font-semibold">Actions</th>
             </tr>
         </thead>
-        <tbody id="docs-tbody" data-reorder-url="{{ route('admin.documents.reorder') }}">
+        <tbody id="docs-tbody" data-reorder-url="{{ route('admin.documents.reorder') }}" data-offset="{{ max(0, ($documents->firstItem() ?? 1) - 1) }}">
             @forelse($documents as $doc)
             <tr class="sortable-row border-b border-gray-50 hover:bg-gray-50 transition {{ !$doc->is_active ? 'opacity-50' : '' }}" data-id="{{ $doc->id }}">
                 <td class="py-3 px-2 text-center text-gray-300 drag-handle cursor-grab" title="Drag to reorder">
@@ -74,6 +74,9 @@
             @endforelse
         </tbody>
     </table>
+    @if($documents->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $documents->links() }}</div>
+    @endif
 </div>
 
 {{-- PDF Preview Modal --}}
@@ -107,15 +110,16 @@
         animation: 150,
         onEnd: function(){
             var ids = Array.from(tbody.querySelectorAll('.sortable-row')).map(function(r){ return r.dataset.id; });
+            var offset = parseInt(tbody.dataset.offset || '0', 10);
             fetch(tbody.dataset.reorderUrl, {
                 method: 'POST',
                 headers: {'Content-Type':'application/json','X-CSRF-TOKEN': csrfToken()},
-                body: JSON.stringify({ ids: ids })
+                body: JSON.stringify({ ids: ids, offset: offset })
             }).then(function(r){
                 if (r.ok) {
                     tbody.querySelectorAll('.sortable-row').forEach(function(row, i){
                         var cell = row.querySelector('.sort-num');
-                        if (cell) cell.textContent = i + 1;
+                        if (cell) cell.textContent = offset + i + 1;
                     });
                 }
             }).catch(function(e){ console.warn('Reorder error', e); });

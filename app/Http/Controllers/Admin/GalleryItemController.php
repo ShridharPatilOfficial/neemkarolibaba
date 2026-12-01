@@ -14,7 +14,7 @@ class GalleryItemController extends Controller
 
     public function index(Request $request)
     {
-        $items = GalleryItem::orderBy('sort_order')->paginate(20);
+        $items = GalleryItem::orderBy('sort_order')->paginate(50);
         return view('admin.gallery.index', compact('items'));
     }
 

@@ -40,21 +40,11 @@
 
         {{-- Filters bar --}}
         <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
-            <label class="text-sm font-semibold text-gray-600">Year:</label>
-            <select onchange="location.href=this.value"
-                    class="text-sm font-bold border-2 border-purple-200 rounded-xl px-4 py-2 bg-white focus:outline-none focus:border-purple-600 text-gray-700 shadow-sm">
-                @for($y = $currentYear + 2; $y >= $currentYear - 10; $y--)
-                <option value="{{ route('activities') }}?year={{ $y }}&per_page={{ $perPage }}"
-                    {{ $year == $y ? 'selected' : '' }}>
-                    {{ $y }}{{ $y == $currentYear ? ' (Current)' : '' }}
-                </option>
-                @endfor
-            </select>
-            <label class="text-sm font-semibold text-gray-600 ml-2">Show:</label>
+            <label class="text-sm font-semibold text-gray-600">Show:</label>
             <select onchange="location.href=this.value"
                     class="text-sm font-bold border-2 border-purple-200 rounded-xl px-4 py-2 bg-white focus:outline-none focus:border-purple-600 text-gray-700 shadow-sm">
                 @foreach([25, 50, 100] as $size)
-                <option value="{{ route('activities') }}?year={{ $year }}&per_page={{ $size }}"
+                <option value="{{ route('activities') }}?per_page={{ $size }}"
                     {{ $perPage == $size ? 'selected' : '' }}>
                     {{ $size }} per page
                 </option>
@@ -72,8 +62,8 @@
         @else
         <div class="text-center py-20">
             <i class="fas fa-hands-helping text-gray-200 text-7xl mb-4"></i>
-            <p class="text-gray-500 text-lg font-semibold">No activities found for {{ $year }}</p>
-            <p class="text-gray-400 text-sm mt-1">Try selecting a different year above.</p>
+            <p class="text-gray-500 text-lg font-semibold">No activities found</p>
+            <p class="text-gray-400 text-sm mt-1">Please check back soon.</p>
         </div>
         @endif
 

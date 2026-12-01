@@ -13,7 +13,7 @@ class PrincipleController extends Controller
 
     public function index()
     {
-        $principles = Principle::orderBy('sort_order')->get();
+        $principles = Principle::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.principles.index', compact('principles'));
     }
 

@@ -48,5 +48,8 @@
             @endforelse
         </tbody>
     </table>
+    @if($sliders->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $sliders->links() }}</div>
+    @endif
 </div>
 @endsection

@@ -14,7 +14,7 @@ class PartnerController extends Controller
 
     public function index()
     {
-        $partners = Partner::orderBy('sort_order')->get();
+        $partners = Partner::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.partners.index', compact('partners'));
     }
 

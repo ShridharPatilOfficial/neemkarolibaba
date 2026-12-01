@@ -13,7 +13,7 @@ class ImpactStatController extends Controller
 
     public function index()
     {
-        $stats = ImpactStat::orderBy('sort_order')->get();
+        $stats = ImpactStat::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.stats.index', compact('stats'));
     }
 

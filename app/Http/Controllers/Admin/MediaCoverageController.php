@@ -14,28 +14,22 @@ class MediaCoverageController extends Controller
 
     public function index()
     {
-        $currentYear = (int) now()->format('Y');
-        $year        = request('year') ? (int) request('year') : $currentYear;
-
-        $query = MediaCoverage::orderBy('sort_order')->orderByDesc('published_date')
-                    ->whereYear('published_date', $year);
+        $query = MediaCoverage::orderBy('sort_order')->orderByDesc('created_at');
 
         if ($cat = request('category')) $query->where('category', $cat);
         if ($status = request('status')) $query->where('is_active', $status === 'active');
 
-        $coverages  = $query->paginate(20)->withQueryString();
-        $availYears = MediaCoverage::selectRaw('YEAR(published_date) as y')
-            ->whereNotNull('published_date')
-            ->groupBy('y')->orderByDesc('y')->pluck('y');
+        $coverages = $query->paginate(50)->withQueryString();
 
-        return view('admin.media-coverage.index', compact('coverages', 'availYears', 'year', 'currentYear'));
+        return view('admin.media-coverage.index', compact('coverages'));
     }
 
     public function reorder(Request $request): \Illuminate\Http\JsonResponse
     {
-        $ids = $request->input('ids', []);
+        $ids    = $request->input('ids', []);
+        $offset = max(0, (int) $request->input('offset', 0)); // rows before this page
         foreach ($ids as $position => $id) {
-            MediaCoverage::where('id', $id)->update(['sort_order' => $position]);
+            MediaCoverage::where('id', $id)->update(['sort_order' => $offset + $position]);
         }
         return response()->json(['ok' => true]);
     }

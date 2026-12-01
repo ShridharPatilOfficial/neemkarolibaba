@@ -14,7 +14,7 @@ class TrustObjectiveController extends Controller
 
     public function index()
     {
-        $objectives = TrustObjective::orderBy('sort_order')->get();
+        $objectives = TrustObjective::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.trust-objectives.index', compact('objectives'));
     }
 

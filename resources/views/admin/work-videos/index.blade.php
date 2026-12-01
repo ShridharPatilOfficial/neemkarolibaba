@@ -15,7 +15,6 @@
             <col>
             <col style="width:220px">
             <col style="width:56px">
-            <col style="width:56px">
             <col style="width:64px">
             <col style="width:96px">
         </colgroup>
@@ -25,13 +24,12 @@
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Thumb</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Title</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Description</th>
-                <th class="py-3 px-4 text-center text-gray-600 font-semibold">Year</th>
                 <th class="py-3 px-4 text-center text-gray-600 font-semibold">#</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Active</th>
                 <th class="py-3 px-4 text-right text-gray-600 font-semibold">Actions</th>
             </tr>
         </thead>
-        <tbody id="work-videos-tbody" data-reorder-url="{{ route('admin.work-videos.reorder') }}">
+        <tbody id="work-videos-tbody" data-reorder-url="{{ route('admin.work-videos.reorder') }}" data-offset="{{ max(0, ($videos->firstItem() ?? 1) - 1) }}">
             @forelse($videos as $v)
             <tr class="sortable-row border-b border-gray-50 hover:bg-gray-50 transition" data-id="{{ $v->id }}">
                 <td class="py-3 px-2 text-center text-gray-300 drag-handle cursor-grab" title="Drag to reorder">
@@ -49,7 +47,6 @@
                 </td>
                 <td class="py-3 px-4 font-semibold text-gray-800 truncate">{{ $v->title }}</td>
                 <td class="py-3 px-4 text-gray-500 text-xs truncate">{{ Str::limit(strip_tags($v->description), 80) }}</td>
-                <td class="py-3 px-4 text-center text-gray-500 font-mono text-xs">{{ $v->post_year ?: '—' }}</td>
                 <td class="py-3 px-4 text-center text-gray-400 font-mono text-xs">{{ $v->sort_order }}</td>
                 <td class="py-3 px-4">
                     <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold {{ $v->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
@@ -65,10 +62,13 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="8" class="py-10 text-center text-gray-400">No videos yet. Add some to show in "Work in Action" section.</td></tr>
+            <tr><td colspan="7" class="py-10 text-center text-gray-400">No videos yet. Add some to show in "Work in Action" section.</td></tr>
             @endforelse
         </tbody>
     </table>
+    @if($videos->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $videos->links() }}</div>
+    @endif
 </div>
 
 @push('scripts')
@@ -86,17 +86,18 @@
         animation: 150,
         onEnd: function () {
             const ids = Array.from(tbody.querySelectorAll('.sortable-row')).map(r => r.dataset.id);
+            const offset = parseInt(tbody.dataset.offset || '0', 10);
             fetch(tbody.dataset.reorderUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
-                body: JSON.stringify({ ids })
+                body: JSON.stringify({ ids, offset })
             }).then(r => {
                 if (!r.ok) console.warn('Reorder save failed', r.status);
                 else {
                     // Update the displayed sort # in each row
                     tbody.querySelectorAll('.sortable-row').forEach((row, i) => {
                         const cell = row.querySelector('td:nth-child(5)');
-                        if (cell) cell.textContent = i + 1;
+                        if (cell) cell.textContent = offset + i + 1;
                     });
                 }
             }).catch(e => console.warn('Reorder error', e));
