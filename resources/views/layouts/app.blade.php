@@ -307,9 +307,9 @@
 {{-- ─── Announcements ticker — shown only while there are live (non-expired) items ─── --}}
 @if(isset($tickerAnnouncements) && $tickerAnnouncements->isNotEmpty())
 @php
-    // Repeat short lists so the band is always full, then render the group twice for a seamless loop.
-    $ntRepeat   = max(1, (int) ceil(6 / $tickerAnnouncements->count()));
-    $ntDuration = max(25, $tickerAnnouncements->count() * $ntRepeat * 7);
+    // Each announcement appears once and scrolls across like the green ticker.
+    // Fallback speed until the script below measures the real width.
+    $ntDuration = max(20, 15 + $tickerAnnouncements->count() * 8);
 @endphp
 <div class="nt-bar" role="region" aria-label="Latest announcements">
     <a href="{{ route('announcements') }}" class="nt-label" title="View all announcements">
@@ -318,13 +318,11 @@
         <span class="nt-label-text">Latest</span>
     </a>
     <div class="nt-viewport">
-        <div class="nt-track" style="--nt-duration: {{ $ntDuration }}s;">
-            @for($copy = 0; $copy < 2; $copy++)
-            <div class="nt-group" @if($copy) aria-hidden="true" @endif>
-                @for($r = 0; $r < $ntRepeat; $r++)
+        <div class="nt-track" id="nt-track" style="--nt-duration: {{ $ntDuration }}s;">
+            <div class="nt-group">
                 @foreach($tickerAnnouncements as $a)
                 @php $t = $a->tag_info; @endphp
-                <a href="{{ route('announcements') }}#announcement-{{ $a->id }}" class="nt-item" @if($copy || $r) tabindex="-1" @endif>
+                <a href="{{ route('announcements') }}#announcement-{{ $a->id }}" class="nt-item">
                     <span class="nt-tag nt-tag-{{ strtolower($a->tag) }}" style="--tag: {{ $t['color'] }};">
                         <i class="fas {{ $t['icon'] }}"></i> {{ $t['label'] }}
                     </span>
@@ -332,15 +330,25 @@
                     <img src="{{ $a->photo_url }}" alt="" class="nt-thumb" loading="lazy">
                     @endif
                     <span class="nt-text">{{ $a->short_name }}</span>
+                    @if(!$loop->last)
                     <span class="nt-sep" aria-hidden="true">✦</span>
+                    @endif
                 </a>
                 @endforeach
-                @endfor
             </div>
-            @endfor
         </div>
     </div>
 </div>
+<script>
+// Keep a steady reading speed (~90px per second) whatever the text length.
+(function () {
+    function setSpeed() {
+        var track = document.getElementById('nt-track');
+        if (track) track.style.setProperty('--nt-duration', Math.max(12, track.scrollWidth / 90) + 's');
+    }
+    if (document.readyState === 'complete') setSpeed(); else window.addEventListener('load', setSpeed);
+})();
+</script>
 @endif
 
 {{-- ─── Main Content ────────────────────────────────────────────── --}}
