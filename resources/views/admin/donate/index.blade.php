@@ -2,10 +2,6 @@
 @section('title', 'Donate Settings')
 
 @section('content')
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">{{ session('success') }}</div>
-@endif
-
 <form method="POST" action="{{ route('admin.donate.update') }}" enctype="multipart/form-data">
     @csrf
 

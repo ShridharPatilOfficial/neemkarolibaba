@@ -2,10 +2,6 @@
 @section('title', 'Join Us Submissions')
 
 @section('content')
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">{{ session('success') }}</div>
-@endif
-
 <div class="flex justify-between items-center mb-5">
     <p class="text-gray-500 text-sm">{{ $submissions->total() }} total submission(s) — new submissions are marked as read when you open this page</p>
 </div>
@@ -67,15 +63,19 @@
 @push('scripts')
 <script>
 const submissions = @json($submissions->items());
+// Everything here was typed by website visitors: escape it so it can never run as code.
+function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function showDetail(id) {
     const sub = submissions.find(s => s.id === id);
     if (!sub) return;
     document.getElementById('detailContent').innerHTML = `
-        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Name:</span><span class="text-gray-800">${sub.name}</span></div>
-        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Phone:</span><span class="font-mono text-gray-800">${sub.phone}</span></div>
-        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Email:</span><span class="text-gray-800">${sub.email || '-'}</span></div>
-        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">IP:</span><span class="font-mono text-gray-500 text-xs">${sub.ip_address || '-'}</span></div>
-        <div><span class="font-semibold text-gray-600 block mb-1">Message:</span><p class="bg-gray-50 rounded-lg p-3 text-gray-700 leading-relaxed">${sub.message}</p></div>
+        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Name:</span><span class="text-gray-800">${esc(sub.name)}</span></div>
+        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Phone:</span><span class="font-mono text-gray-800">${esc(sub.phone)}</span></div>
+        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">Email:</span><span class="text-gray-800">${esc(sub.email || '-')}</span></div>
+        <div class="flex gap-2"><span class="font-semibold text-gray-600 w-20 shrink-0">IP:</span><span class="font-mono text-gray-500 text-xs">${esc(sub.ip_address || '-')}</span></div>
+        <div><span class="font-semibold text-gray-600 block mb-1">Message:</span><p class="bg-gray-50 rounded-lg p-3 text-gray-700 leading-relaxed" style="white-space:pre-line;overflow-wrap:anywhere;">${esc(sub.message)}</p></div>
     `;
     document.getElementById('detailModal').classList.remove('hidden');
 }

@@ -9,12 +9,6 @@
     </a>
 </div>
 
-@if(session('success'))
-<div class="mb-4 p-3 bg-green-100 border border-green-300 text-green-700 rounded-lg text-sm">
-    <i class="fas fa-check-circle mr-1"></i> {{ session('success') }}
-</div>
-@endif
-
 <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
     <div class="flex flex-wrap items-center gap-3">
         @include('admin.partials.list-search', ['placeholder' => 'Search title or description…'])

@@ -64,6 +64,10 @@
 
             <form method="POST" action="{{ route('join-us.store') }}" novalidate>
                 @csrf
+                {{-- Spam trap: hidden from people; bots fill it in and are ignored --}}
+                <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                    <label>Leave this empty <input type="text" name="company_website" value="" tabindex="-1" autocomplete="off"></label>
+                </div>
 
                 <div class="mb-4">
                     <label class="block text-sm font-semibold text-gray-700 mb-1">Name <span class="text-red-500">*</span></label>

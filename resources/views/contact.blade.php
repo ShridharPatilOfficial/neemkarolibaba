@@ -88,6 +88,10 @@
 
             <form method="POST" action="{{ route('contact.store') }}" novalidate>
                 @csrf
+                {{-- Spam trap: hidden from people; bots fill it in and are ignored --}}
+                <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                    <label>Leave this empty <input type="text" name="company_website" value="" tabindex="-1" autocomplete="off"></label>
+                </div>
                 <div class="grid grid-cols-2 gap-4 mb-4">
                     <div>
                         <input type="text" name="first_name" value="{{ old('first_name') }}" placeholder="First Name"

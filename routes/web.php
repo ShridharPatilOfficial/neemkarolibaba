@@ -75,12 +75,13 @@ Route::middleware('track.visitor')->group(function () {
     Route::get('/future-plan', [FuturePlanController::class, 'index'])->name('future-plan');
 
     Route::get('/join-us', [JoinUsController::class, 'index'])->name('join-us');
-    Route::post('/join-us', [JoinUsController::class, 'store'])->name('join-us.store');
+    // Max 3 submissions per 10 minutes per visitor (IP) — stops bursts of spam
+    Route::post('/join-us', [JoinUsController::class, 'store'])->middleware('throttle:3,10')->name('join-us.store');
 
     Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');
 
     Route::get('/contact-us', [ContactController::class, 'index'])->name('contact');
-    Route::post('/contact-us', [ContactController::class, 'store'])->name('contact.store');
+    Route::post('/contact-us', [ContactController::class, 'store'])->middleware('throttle:3,10')->name('contact.store');
 
     Route::get('/donate-us', [DonateController::class, 'index'])->name('donate');
     Route::get('/appeal', function () {

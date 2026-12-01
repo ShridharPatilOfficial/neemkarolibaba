@@ -2,10 +2,6 @@
 @section('title', 'Admin Users')
 
 @section('content')
-@if(session('success'))
-<div class="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">{{ session('success') }}</div>
-@endif
-
 <div class="flex justify-between items-center mb-5">
     <p class="text-gray-500 text-sm">Manage admin panel users</p>
     <a href="{{ route('admin.users.create') }}" class="bg-purple-900 hover:bg-purple-800 text-white font-bold py-2 px-4 rounded-lg text-sm transition">
