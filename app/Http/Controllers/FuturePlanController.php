@@ -10,8 +10,8 @@ class FuturePlanController extends Controller
         $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 50;
 
         $items = FuturePlan::where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderByDesc('created_at')
+            ->orderByDesc('created_at') // latest first
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 

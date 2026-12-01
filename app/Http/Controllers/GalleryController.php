@@ -10,10 +10,11 @@ class GalleryController extends Controller
     public function index(Request $request)
     {
         $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 50;
-        $page    = (int) $request->get('page', 1);
+        $page    = max(1, (int) $request->get('page', 1));
         $total   = GalleryItem::where('is_active', true)->count();
         $items   = GalleryItem::where('is_active', true)
-            ->orderBy('sort_order')
+            ->orderByDesc('created_at') // latest first
+            ->orderByDesc('id')
             ->skip(($page - 1) * $perPage)
             ->take($perPage)
             ->get();
