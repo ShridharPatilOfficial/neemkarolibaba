@@ -1394,3 +1394,17 @@ html { font-size: 18px; scroll-behavior: smooth; }
   overflow-wrap: anywhere;
 }
 .an-desc a:hover { color: #f97316; }
+
+/* ══════════════════════════════════════════════════════════════
+   DETAILS POPUP on Events / Our Activities / Future Plan
+   (reuses the .an-modal styles above; these are the extras)
+══════════════════════════════════════════════════════════════ */
+.cd-title-link { color: inherit; text-decoration: none; }
+.cd-title-link:hover { color: #ea580c; }
+.cd-m-video {
+  position: relative;
+  padding-top: 56.25%;            /* 16:9 */
+  background: #000;
+}
+.cd-m-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.an-m-media + .cd-m-video { margin-top: .75rem; }

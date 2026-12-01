@@ -72,4 +72,6 @@
 
     </div>
 </section>
+
+@include('partials.detail-popup')
 @endsection
