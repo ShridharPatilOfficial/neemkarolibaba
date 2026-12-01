@@ -182,7 +182,7 @@
                     <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}">Home</a>
                 </li>
                 <li class="nav-dd">
-                    <button class="nav-link {{ request()->routeIs('about*') && !request()->routeIs('about.objectives') ? 'active' : '' }}">
+                    <button class="nav-link {{ (request()->routeIs('about*') && !request()->routeIs('about.objectives')) || request()->routeIs('announcements') ? 'active' : '' }}">
                         About Us <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:.2rem;"></i>
                     </button>
                     <div class="nav-dd-menu">
@@ -190,6 +190,7 @@
                         <a href="{{ route('about.founders') }}" class="nav-dd-item">Founder Member</a>
                         <a href="{{ route('about.org-profile') }}" class="nav-dd-item">Organisation Profile</a>
                         <a href="{{ route('about.documents') }}" class="nav-dd-item">Document Gallery</a>
+                        <a href="{{ route('announcements') }}" class="nav-dd-item">Announcements</a>
                     </div>
                 </li>
                 <li>
@@ -249,6 +250,9 @@
             <a href="{{ route('about.documents') }}" class="nav-mob-item">
                 <i class="fas fa-file text-orange-400 w-4"></i> Document Gallery
             </a>
+            <a href="{{ route('announcements') }}" class="nav-mob-item">
+                <i class="fas fa-bullhorn text-orange-400 w-4"></i> Announcements
+            </a>
             <a href="{{ route('about.objectives') }}" class="nav-mob-item">
                 <i class="fas fa-list-ul text-orange-400 w-4"></i> Objectives of Trust
             </a>
@@ -299,6 +303,45 @@
         </div>
     </div>
 </div>
+
+{{-- ─── Announcements ticker — shown only while there are live (non-expired) items ─── --}}
+@if(isset($tickerAnnouncements) && $tickerAnnouncements->isNotEmpty())
+@php
+    // Repeat short lists so the band is always full, then render the group twice for a seamless loop.
+    $ntRepeat   = max(1, (int) ceil(6 / $tickerAnnouncements->count()));
+    $ntDuration = max(25, $tickerAnnouncements->count() * $ntRepeat * 7);
+@endphp
+<div class="nt-bar" role="region" aria-label="Latest announcements">
+    <a href="{{ route('announcements') }}" class="nt-label" title="View all announcements">
+        <span class="nt-label-dot"></span>
+        <i class="fas fa-bullhorn"></i>
+        <span class="nt-label-text">Latest</span>
+    </a>
+    <div class="nt-viewport">
+        <div class="nt-track" style="--nt-duration: {{ $ntDuration }}s;">
+            @for($copy = 0; $copy < 2; $copy++)
+            <div class="nt-group" @if($copy) aria-hidden="true" @endif>
+                @for($r = 0; $r < $ntRepeat; $r++)
+                @foreach($tickerAnnouncements as $a)
+                @php $t = $a->tag_info; @endphp
+                <a href="{{ route('announcements') }}#announcement-{{ $a->id }}" class="nt-item" @if($copy || $r) tabindex="-1" @endif>
+                    <span class="nt-tag nt-tag-{{ strtolower($a->tag) }}" style="--tag: {{ $t['color'] }};">
+                        <i class="fas {{ $t['icon'] }}"></i> {{ $t['label'] }}
+                    </span>
+                    @if($a->photo_url)
+                    <img src="{{ $a->photo_url }}" alt="" class="nt-thumb" loading="lazy">
+                    @endif
+                    <span class="nt-text">{{ $a->short_name }}</span>
+                    <span class="nt-sep" aria-hidden="true">✦</span>
+                </a>
+                @endforeach
+                @endfor
+            </div>
+            @endfor
+        </div>
+    </div>
+</div>
+@endif
 
 {{-- ─── Main Content ────────────────────────────────────────────── --}}
 <main>

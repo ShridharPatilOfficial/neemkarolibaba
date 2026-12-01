@@ -33,6 +33,8 @@ use App\Http\Controllers\Admin\WorkVideoController;
 use App\Http\Controllers\Admin\MediaCoverageController as AdminMediaCoverageController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Document;
@@ -88,6 +90,7 @@ Route::middleware('track.visitor')->group(function () {
     })->name('appeal');
     Route::get('/media-coverage', [MediaCoverageController::class, 'index'])->name('media-coverage');
     Route::get('/work-in-action', [WorkInActionController::class, 'index'])->name('work-in-action');
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements');
 });
 
 // ─── Admin Auth ───────────────────────────────────────────────────────────────
@@ -167,5 +170,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('media-coverage', AdminMediaCoverageController::class)->except(['show'])
             ->parameters(['media-coverage' => 'mediaCoverage']);
+
+        Route::resource('announcements', AdminAnnouncementController::class)->except(['show'])
+            ->parameters(['announcements' => 'announcement']);
     });
 });

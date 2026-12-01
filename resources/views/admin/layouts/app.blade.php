@@ -65,6 +65,9 @@
         <a href="{{ route('admin.settings') }}" class="admin-nav-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
             <i class="fas fa-cog"></i> Site Settings
         </a>
+        <a href="{{ route('admin.announcements.index') }}" class="admin-nav-link {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}">
+            <i class="fas fa-bullhorn"></i> Announcements
+        </a>
         <a href="{{ route('admin.sliders.index') }}" class="admin-nav-link {{ request()->routeIs('admin.sliders*') ? 'active' : '' }}">
             <i class="fas fa-images"></i> Sliders
         </a>

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Announcement;
 use App\Models\SiteSetting;
 use App\Models\VisitorLog;
 use Illuminate\Support\Facades\View;
@@ -29,6 +30,11 @@ class AppServiceProvider extends ServiceProvider
                 'headerPhoto'      => $headerPhotoPath ? \Illuminate\Support\Facades\Storage::url($headerPhotoPath) : null,
                 'frontendVisitors' => $frontendVisitors,
             ]);
+        });
+
+        // Announcements ticker — only the public layout needs it (one query per page).
+        View::composer('layouts.app', function ($view) {
+            $view->with('tickerAnnouncements', Announcement::forTicker());
         });
     }
 }

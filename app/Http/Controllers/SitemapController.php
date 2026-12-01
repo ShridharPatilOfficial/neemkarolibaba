@@ -19,6 +19,7 @@ class SitemapController extends Controller
             ['url' => route('future-plan'),       'priority' => '0.6', 'changefreq' => 'monthly'],
             ['url' => route('gallery'),           'priority' => '0.7', 'changefreq' => 'weekly'],
             ['url' => route('media-coverage'),    'priority' => '0.7', 'changefreq' => 'weekly'],
+            ['url' => route('announcements'),     'priority' => '0.7', 'changefreq' => 'daily'],
             ['url' => route('donate'),            'priority' => '0.9', 'changefreq' => 'monthly'],
             ['url' => route('join-us'),           'priority' => '0.7', 'changefreq' => 'monthly'],
             ['url' => route('contact'),           'priority' => '0.6', 'changefreq' => 'monthly'],
