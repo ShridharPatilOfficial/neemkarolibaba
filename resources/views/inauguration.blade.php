@@ -1,412 +1,1409 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
+
 <title>Grand Inauguration — {{ $siteName }}</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow-x:hidden}
+/* ==========================================
+   GLOBAL
+========================================== */
+
+*,
+*::before,
+*::after{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root{
+    --gold:#f5d477;
+    --gold-light:#fff1bd;
+    --gold-dark:#a87820;
+}
+
+html,body{
+    width:100%;
+    min-height:100%;
+    overflow-x:hidden;
+}
 
 body{
     min-height:100vh;
-    background: radial-gradient(ellipse at 20% 50%, #1a0533 0%, #0d001f 40%, #050010 100%);
-    font-family:'Inter',sans-serif;
+    background:#10031d;
     color:#fff;
-    position:relative;
+    font-family:'Inter',sans-serif;
 }
 
-/* ── Particle stars ─────────────────────────── */
-.stars-layer{
-    position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+/* ==========================================
+   BACKGROUND IMAGE
+========================================== */
+
+.ambient{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+
+    background:
+        linear-gradient(
+            rgba(8,0,18,.12),
+            rgba(8,0,18,.12)
+        ),
+        url("{{ asset('inauguration-bg.png') }}");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
 }
+
+/* ==========================================
+   STARS
+========================================== */
+
+#stars{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    overflow:hidden;
+}
+
 .star{
-    position:absolute;border-radius:50%;background:#fff;
-    animation:twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s);
+    position:absolute;
+    border-radius:50%;
+    background:#fff4d0;
+    box-shadow:0 0 6px rgba(255,220,140,.7);
+    animation:twinkle var(--duration) ease-in-out infinite;
 }
+
 @keyframes twinkle{
-    0%,100%{opacity:0.1;transform:scale(1)}
-    50%{opacity:1;transform:scale(1.4)}
+    0%,100%{
+        opacity:.15;
+        transform:scale(.8);
+    }
+    50%{
+        opacity:.9;
+        transform:scale(1.5);
+    }
 }
 
-/* ── Floating orbs ──────────────────────────── */
-.orb{
-    position:fixed;border-radius:50%;filter:blur(80px);
-    pointer-events:none;z-index:0;animation:orb-drift 12s ease-in-out infinite;
-}
-.orb-1{width:400px;height:400px;background:rgba(120,40,200,.35);top:-100px;left:-100px;animation-delay:0s}
-.orb-2{width:350px;height:350px;background:rgba(200,80,20,.25);bottom:-80px;right:-80px;animation-delay:-5s}
-.orb-3{width:250px;height:250px;background:rgba(50,80,220,.3);top:40%;left:60%;animation-delay:-8s}
-@keyframes orb-drift{
-    0%,100%{transform:translate(0,0) scale(1)}
-    33%{transform:translate(30px,-40px) scale(1.1)}
-    66%{transform:translate(-20px,30px) scale(.9)}
-}
+/* ==========================================
+   MAIN PAGE
+========================================== */
 
-/* ── Gold shimmer border ─────────────────────── */
-@keyframes border-spin{
-    0%{background-position:0% 50%}
-    100%{background-position:200% 50%}
-}
-.gold-border{
-    border-radius:20px;
-    padding:3px;
-    background:linear-gradient(90deg,#b8860b,#ffd700,#daa520,#ffe066,#b8860b,#ffd700);
-    background-size:200% 100%;
-    animation:border-spin 3s linear infinite;
-}
+.page{
+    position:relative;
+    z-index:2;
 
-/* ── Glow pulse on image ─────────────────────── */
-@keyframes glow-pulse{
-    0%,100%{box-shadow:0 0 30px 8px rgba(218,165,32,.3), 0 0 60px 20px rgba(180,100,0,.15)}
-    50%{box-shadow:0 0 50px 16px rgba(255,215,0,.55), 0 0 100px 40px rgba(200,120,0,.25)}
-}
-.img-glow{animation:glow-pulse 3s ease-in-out infinite;border-radius:16px;}
-
-/* ── Title shine ────────────────────────────── */
-@keyframes shine{
-    0%{background-position:-200% center}
-    100%{background-position:200% center}
-}
-.shine-text{
-    background:linear-gradient(90deg,#daa520 0%,#fff8e7 30%,#ffd700 50%,#fff8e7 70%,#daa520 100%);
-    background-size:200% auto;
-    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-    animation:shine 4s linear infinite;
-    font-family:'Cinzel',serif;
-}
-
-/* ── Float up-down ──────────────────────────── */
-@keyframes float{
-    0%,100%{transform:translateY(0)}
-    50%{transform:translateY(-10px)}
-}
-.float-anim{animation:float 4s ease-in-out infinite}
-
-/* ── Reveal fade-up ─────────────────────────── */
-@keyframes fadeUp{
-    from{opacity:0;transform:translateY(30px)}
-    to{opacity:1;transform:translateY(0)}
-}
-.fade-up{animation:fadeUp .8s ease both}
-.fade-up-d1{animation-delay:.2s;opacity:0;animation-fill-mode:both}
-.fade-up-d2{animation-delay:.45s;opacity:0;animation-fill-mode:both}
-.fade-up-d3{animation-delay:.7s;opacity:0;animation-fill-mode:both}
-.fade-up-d4{animation-delay:.95s;opacity:0;animation-fill-mode:both}
-.fade-up-d5{animation-delay:1.2s;opacity:0;animation-fill-mode:both}
-
-/* ── Unlock button ──────────────────────────── */
-@keyframes btn-glow{
-    0%,100%{box-shadow:0 0 0 0 rgba(255,160,10,.4)}
-    50%{box-shadow:0 0 20px 8px rgba(255,160,10,.2)}
-}
-.unlock-btn{
-    display:inline-flex;align-items:center;gap:10px;
-    background:linear-gradient(135deg,#7c2d12,#9a3412,#b45309);
-    color:#fff;font-weight:700;font-size:.85rem;
-    padding:12px 28px;border-radius:50px;
-    border:1.5px solid rgba(255,200,80,.4);
-    cursor:pointer;transition:all .3s;
-    animation:btn-glow 2.5s ease-in-out infinite;
-    text-decoration:none;
-    letter-spacing:.04em;
-}
-.unlock-btn:hover{
-    background:linear-gradient(135deg,#9a3412,#b45309,#d97706);
-    transform:translateY(-2px);
-    box-shadow:0 8px 30px rgba(180,83,9,.5);
-}
-
-/* ── Divider ornament ───────────────────────── */
-.ornament{
-    display:flex;align-items:center;gap:12px;justify-content:center;
-    color:rgba(218,165,32,.6);font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;
-}
-.ornament::before,.ornament::after{
-    content:'';flex:1;max-width:100px;height:1px;
-    background:linear-gradient(90deg,transparent,rgba(218,165,32,.5),transparent);
-}
-
-/* ── Layout ─────────────────────────────────── */
-.page-wrap{
-    position:relative;z-index:1;
     min-height:100vh;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:40px 20px;
-    gap:0;
+    width:100%;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+
+    padding:22px 3vw 25px;
 }
-.content-card{
-    width:100%;max-width:720px;
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.header{
+    width:100%;
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.eyebrow{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+
+    color:var(--gold);
+    font-size:clamp(11px,1vw,17px);
+    font-weight:700;
+    letter-spacing:.35em;
+    text-transform:uppercase;
+
+    margin-bottom:10px;
+}
+
+.eyebrow:before,
+.eyebrow:after{
+    content:'';
+    width:65px;
+    height:1px;
+    background:linear-gradient(
+        90deg,
+        transparent,
+        var(--gold)
+    );
+}
+
+.eyebrow:after{
+    transform:rotate(180deg);
+}
+
+.site-title{
+    font-family:'Cinzel',serif;
+    font-weight:900;
+
+    font-size:clamp(27px,3.5vw,58px);
+    line-height:1.15;
+    letter-spacing:.035em;
+
+    background:linear-gradient(
+        90deg,
+        #c58c30,
+        #fff3c2,
+        #e7b94d,
+        #fff4d0,
+        #c58c30
+    );
+
+    background-size:200% auto;
+
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+
+    animation:goldShine 5s linear infinite;
+}
+
+@keyframes goldShine{
+    to{
+        background-position:200% center;
+    }
+}
+
+.subtitle{
+    margin-top:8px;
+
+    font-size:clamp(10px,1vw,15px);
+    letter-spacing:.24em;
+    text-transform:uppercase;
+
+    color:rgba(255,233,190,.85);
+}
+
+/* ==========================================
+   INAUGURATION POSTER
+========================================== */
+
+.poster-stage{
+    position:relative;
+
+    width:100%;
+    max-width:1900px;
+
+    height:clamp(350px,67vh,1050px);
+
+    margin:12px auto 18px;
+    padding:5px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:15px;
+
+    background:linear-gradient(
+        135deg,
+        #a76c1d,
+        #ffe6a0,
+        #956018,
+        #f5d27b,
+        #a76c1d
+    );
+
+    box-shadow:
+        0 0 25px rgba(244,190,75,.3),
+        0 0 60px rgba(244,190,75,.15);
+
+    overflow:hidden;
+}
+
+.poster-inner{
+    position:relative;
+
+    width:100%;
+    height:100%;
+
+    overflow:hidden;
+    border-radius:11px;
+
+    background:#10051d;
+}
+
+/* Blurred image fills empty sides */
+
+.poster-backdrop{
+    position:absolute;
+    inset:-30px;
+
+    background-position:center;
+    background-size:cover;
+
+    filter:blur(25px) brightness(.48);
+    transform:scale(1.15);
+}
+
+/* Original image - never crop guest details */
+
+.poster-image{
+    position:relative;
+    z-index:2;
+
+    display:block;
+
+    width:100%;
+    height:100%;
+
+    object-fit:contain;
+    object-position:center;
+}
+
+/* No image fallback */
+
+.no-poster{
+    height:100%;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    gap:20px;
+    color:var(--gold);
+}
+
+.no-poster i{
+    font-size:clamp(50px,7vw,100px);
+}
+
+.no-poster p{
+    font-size:clamp(14px,2vw,24px);
+}
+
+/* ==========================================
+   MESSAGE
+========================================== */
+
+.message{
+    width:100%;
+    max-width:950px;
+
+    text-align:center;
+    padding:0 15px;
+}
+
+.message p{
+    color:rgba(255,255,255,.9);
+
+    font-size:clamp(12px,1.25vw,19px);
+    line-height:1.8;
+
+    text-shadow:0 2px 8px #10031d;
+}
+
+.values{
+    margin-top:10px;
+
+    color:var(--gold-light);
+
+    font-family:'Cinzel',serif;
+    font-size:clamp(11px,1.2vw,17px);
+
+    letter-spacing:.2em;
+    text-shadow:0 2px 8px #10031d;
+}
+
+/* ==========================================
+   UNLOCK BUTTON
+========================================== */
+
+.unlock-area{
+    text-align:center;
+    margin-top:20px;
+}
+
+.unlock-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+
+    padding:16px 55px;
+    min-width:290px;
+
+    border-radius:60px;
+    border:2px solid #ffe6a0;
+
+    background:linear-gradient(
+        135deg,
+        #78350f,
+        #b7791f,
+        #d69e32
+    );
+
+    color:#fff;
+
+    font-size:clamp(14px,1.4vw,21px);
+    font-weight:800;
+    letter-spacing:.09em;
+
+    cursor:pointer;
+
+    box-shadow:0 0 25px rgba(245,190,70,.4);
+
+    transition:all .3s;
+    animation:buttonPulse 2s infinite;
+}
+
+.unlock-btn:hover{
+    transform:translateY(-3px) scale(1.04);
+    box-shadow:0 0 40px rgba(255,204,90,.7);
+}
+
+.unlock-btn:disabled{
+    opacity:.7;
+    cursor:wait;
+    animation:none;
+}
+
+@keyframes buttonPulse{
+    0%,100%{
+        box-shadow:0 0 15px rgba(245,190,70,.25);
+    }
+    50%{
+        box-shadow:0 0 35px rgba(245,190,70,.65);
+    }
+}
+
+.admin-label{
+    color:rgba(255,255,255,.65);
+
+    font-size:10px;
+    margin-top:10px;
+
+    letter-spacing:.18em;
+    text-transform:uppercase;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.footer{
+    margin-top:auto;
+    padding-top:20px;
+
+    color:rgba(255,255,255,.65);
+
+    font-size:10px;
+    letter-spacing:.15em;
     text-align:center;
 }
+
+/* ==========================================
+   CELEBRATION OVERLAY
+   BOTTOM POSITION - DOES NOT COVER POSTER
+========================================== */
+
+.celebrate{
+    display:none;
+
+    position:fixed;
+    inset:0;
+    z-index:100;
+
+    align-items:flex-end;
+    justify-content:center;
+
+    padding:20px 20px 25px;
+
+    background:transparent;
+    backdrop-filter:none;
+
+    pointer-events:none;
+}
+
+.celebrate.show{
+    display:flex;
+}
+
+/* Bottom celebration card */
+
+.celebrate-card{
+    position:relative;
+    z-index:3;
+
+    width:min(900px,95vw);
+
+    padding:15px 28px;
+
+    border-radius:20px;
+
+    border:1.5px solid rgba(255,220,130,.85);
+
+    background:rgba(25,5,47,.96);
+
+    box-shadow:
+        0 0 25px rgba(255,193,75,.25),
+        0 5px 35px rgba(0,0,0,.4);
+
+    display:grid;
+
+    grid-template-columns:70px 1fr 150px;
+
+    align-items:center;
+    gap:20px;
+
+    animation:bottomSlide .6s ease-out;
+}
+
+@keyframes bottomSlide{
+    from{
+        opacity:0;
+        transform:translateY(80px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* Success icon */
+
+.success-icon{
+    width:65px;
+    height:65px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    margin:0;
+
+    color:#fff;
+    font-size:27px;
+
+    background:linear-gradient(
+        135deg,
+        #16a34a,
+        #4ade80
+    );
+
+    box-shadow:0 0 25px rgba(74,222,128,.4);
+
+    animation:successPop .7s .2s both;
+}
+
+@keyframes successPop{
+    from{
+        transform:scale(0);
+    }
+    to{
+        transform:scale(1);
+    }
+}
+
+/* Success message */
+
+.celebrate-info{
+    text-align:left;
+    min-width:0;
+}
+
+.celebrate-title{
+    font-family:'Cinzel',serif;
+    font-weight:900;
+
+    font-size:clamp(17px,2vw,27px);
+
+    color:#ffe7a1;
+    margin-bottom:6px;
+}
+
+.celebrate-message{
+    color:rgba(255,255,255,.85);
+
+    font-size:13px;
+    line-height:1.6;
+
+    margin:0;
+}
+
+/* Countdown section */
+
+.countdown-section{
+    text-align:center;
+
+    border-left:1px solid rgba(255,215,120,.3);
+
+    padding-left:18px;
+}
+
+.countdown-label{
+    color:#f5d477;
+
+    font-size:9px;
+    letter-spacing:.12em;
+    font-weight:700;
+
+    margin-bottom:2px;
+}
+
+.countdown{
+    font-family:'Cinzel',serif;
+
+    font-size:55px;
+    font-weight:900;
+    line-height:1.1;
+
+    color:#ffe7a1;
+
+    text-shadow:0 0 20px rgba(255,200,80,.6);
+}
+
+.countdown-unit{
+    color:rgba(255,255,255,.6);
+
+    font-size:9px;
+    letter-spacing:.15em;
+}
+
+/* Progress bar */
+
+.progress{
+    height:4px;
+    width:100%;
+    max-width:120px;
+
+    background:rgba(255,255,255,.15);
+
+    border-radius:20px;
+    overflow:hidden;
+
+    margin:7px auto 0;
+}
+
+.progress-fill{
+    width:100%;
+    height:100%;
+
+    background:linear-gradient(
+        90deg,
+        #d69e32,
+        #ffe6a0
+    );
+
+    transition:width 1s linear;
+}
+
+/* ==========================================
+   CONFETTI
+========================================== */
+
+#confetti{
+    position:fixed;
+    inset:0;
+
+    z-index:101;
+    pointer-events:none;
+
+    display:none;
+}
+
+/* ==========================================
+   LARGE AUDITORIUM SCREEN
+========================================== */
+
+@media(min-width:1600px){
+
+    .page{
+        padding-left:4vw;
+        padding-right:4vw;
+    }
+
+    .poster-stage{
+        height:72vh;
+    }
+
+    .celebrate-card{
+        width:950px;
+        padding:18px 35px;
+    }
+
+    .countdown{
+        font-size:65px;
+    }
+
+}
+
+/* ==========================================
+   TABLET / MOBILE
+========================================== */
+
+@media(max-width:600px){
+
+    .page{
+        padding:18px 12px;
+    }
+
+    .poster-stage{
+        height:58vh;
+        min-height:300px;
+        margin-top:15px;
+    }
+
+    .unlock-btn{
+        padding:15px 28px;
+        min-width:240px;
+    }
+
+    .celebrate{
+        padding:12px;
+    }
+
+    .celebrate-card{
+        grid-template-columns:48px 1fr 75px;
+        gap:10px;
+        padding:12px;
+    }
+
+    .success-icon{
+        width:45px;
+        height:45px;
+        font-size:20px;
+    }
+
+    .celebrate-title{
+        font-size:14px;
+    }
+
+    .celebrate-message{
+        font-size:10px;
+    }
+
+    .countdown{
+        font-size:35px;
+    }
+
+    .countdown-section{
+        padding-left:8px;
+    }
+
+    .countdown-label{
+        font-size:7px;
+    }
+
+    .countdown-unit{
+        font-size:7px;
+    }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+    *,
+    *::before,
+    *::after{
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+    }
+
+}
+
 </style>
 </head>
+
 <body>
 
-{{-- Starfield --}}
-<div class="stars-layer" id="stars"></div>
+@php
+    $lockImageUrl = $lockImage
+        ? (str_starts_with($lockImage, 'http')
+            ? $lockImage
+            : asset('storage/'.$lockImage))
+        : null;
+@endphp
 
-{{-- Floating orbs --}}
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
 
-<div class="page-wrap">
-<div class="content-card">
+<!-- ======================================
+     BACKGROUND
+====================================== -->
 
-    {{-- Eyebrow --}}
-    <div class="fade-up fade-up-d1">
-        <div class="ornament mb-4">
+<div class="ambient"></div>
+
+<div id="stars"></div>
+
+
+<!-- ======================================
+     MAIN PAGE
+====================================== -->
+
+<main class="page">
+
+    <!-- Header -->
+
+    <header class="header">
+
+        <div class="eyebrow">
+
             <i class="fas fa-star"></i>
-            <span>Grand Inauguration</span>
+
+            Grand Inauguration
+
             <i class="fas fa-star"></i>
+
         </div>
-    </div>
 
-    {{-- Site name --}}
-    <div class="fade-up fade-up-d2 mb-2">
-        <h1 class="shine-text" style="font-size:clamp(1.6rem,5vw,2.8rem);line-height:1.2;font-weight:900;letter-spacing:.03em;">
+        <h1 class="site-title">
             {{ $siteName }}
         </h1>
-    </div>
 
-    <div class="fade-up fade-up-d2 mb-8">
-        <p style="color:rgba(200,180,255,.7);font-size:.9rem;letter-spacing:.06em;text-transform:uppercase;">
+        <p class="subtitle">
             Charitable Trust &nbsp;·&nbsp; Kolhapur
         </p>
-    </div>
 
-    {{-- Image --}}
-    @if($lockImage)
-    <div class="fade-up fade-up-d3 float-anim mb-8" style="margin-left:auto;margin-right:auto;max-width:500px;">
-        <div class="gold-border">
-            <div class="img-glow" style="border-radius:17px;overflow:hidden;background:#000;">
-                <img src="{{ str_starts_with($lockImage,'http') ? $lockImage : asset('storage/'.$lockImage) }}"
-                     alt="Inauguration — {{ $siteName }}"
-                     style="width:100%;height:auto;display:block;border-radius:17px;">
-            </div>
-        </div>
-    </div>
-    @else
-    <div class="fade-up fade-up-d3 mb-8" style="padding:60px 0;">
-        <div style="width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.06);border:2px solid rgba(218,165,32,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-            <i class="fas fa-landmark" style="font-size:2.5rem;color:rgba(218,165,32,.7);"></i>
-        </div>
-        <p style="color:rgba(200,180,255,.5);font-size:.9rem;">Inauguration details coming soon&hellip;</p>
-    </div>
-    @endif
+    </header>
 
-    {{-- Message --}}
-    <div class="fade-up fade-up-d4 mb-8">
-        <p style="color:rgba(220,200,255,.75);font-size:.95rem;line-height:1.8;max-width:500px;margin:0 auto;">
-            We are undergoing an exciting new phase. Our website will be fully live shortly.
-            Thank you for your patience and continued support.
+
+    <!-- Inauguration Poster -->
+
+    <section class="poster-stage">
+
+        <div class="poster-inner">
+
+            @if($lockImageUrl)
+
+                <!-- Blurred background -->
+
+                <div
+                    class="poster-backdrop"
+                    style="background-image:url('{{ $lockImageUrl }}')">
+                </div>
+
+
+                <!-- Original full image -->
+
+                <img
+                    src="{{ $lockImageUrl }}"
+                    alt="Grand Inauguration - {{ $siteName }}"
+                    class="poster-image"
+                    fetchpriority="high"
+                >
+
+            @else
+
+                <div class="no-poster">
+
+                    <i class="fas fa-landmark"></i>
+
+                    <p>Inauguration Details Coming Soon</p>
+
+                </div>
+
+            @endif
+
+        </div>
+
+    </section>
+
+
+    <!-- Message -->
+
+    <section class="message">
+
+        <p>
+            A new journey of service, compassion and progress begins.
+            We are delighted to welcome you to this special occasion.
+            Thank you for being part of this memorable celebration.
         </p>
-    </div>
 
-    {{-- Ornament --}}
-    <div class="fade-up fade-up-d4 mb-8">
-        <div class="ornament">
-            <span>Seva &nbsp;·&nbsp; Compassion &nbsp;·&nbsp; Progress</span>
+        <div class="values">
+            ✦ &nbsp; Seva &nbsp; · &nbsp; Compassion &nbsp; · &nbsp; Progress &nbsp; ✦
         </div>
-    </div>
 
-    {{-- Unlock button --}}
-    <div class="fade-up fade-up-d5">
-        <button type="button" class="unlock-btn" id="unlock-btn" onclick="doUnlock()">
+    </section>
+
+
+    <!-- Unlock Button -->
+
+    <section class="unlock-area">
+
+        <button
+            type="button"
+            class="unlock-btn"
+            id="unlock-btn"
+            onclick="doUnlock()">
+
             <i class="fas fa-unlock-alt"></i>
-            Unlock Site
+
+            UNLOCK WEBSITE
+
         </button>
-        <p style="color:rgba(255,255,255,.2);font-size:.72rem;margin-top:10px;">Admin only</p>
-    </div>
 
-</div>
-</div>
-
-{{-- ── Celebration overlay (hidden until unlock) ── --}}
-<canvas id="conf-canvas" style="position:fixed;inset:0;pointer-events:none;z-index:100;display:none;"></canvas>
-
-<div id="celebrate-overlay" style="
-    display:none;position:fixed;inset:0;z-index:99;
-    background:transparent;
-    align-items:flex-end;justify-content:center;
-    padding-bottom:32px;
-">
-    {{-- Burst rings --}}
-    <div id="burst-wrap"></div>
-
-    {{-- Card — frosted white pill at bottom --}}
-    <div style="
-        text-align:center;padding:28px 32px 24px;
-        background:rgba(255,255,255,.88);
-        backdrop-filter:blur(4px);
-        border-radius:24px;
-        border:1px solid rgba(255,255,255,.6);
-        max-width:420px;width:90%;position:relative;z-index:2;
-        box-shadow:0 8px 32px rgba(0,0,0,.25);
-    " id="cel-card">
-
-        {{-- Check --}}
-        <div id="cel-check" style="
-            width:84px;height:84px;border-radius:50%;
-            background:linear-gradient(135deg,#16a34a,#22c55e);
-            display:flex;align-items:center;justify-content:center;
-            margin:0 auto 22px;
-            box-shadow:0 0 0 14px rgba(34,197,94,.12),0 0 0 28px rgba(34,197,94,.06);
-            transform:scale(0);transition:transform .6s cubic-bezier(.34,1.56,.64,1);
-        ">
-            <i class="fas fa-check" style="font-size:2rem;color:#fff;"></i>
-        </div>
-
-        <h2 style="
-            font-family:'Cinzel',serif;font-weight:900;
-            font-size:clamp(1.4rem,4vw,2rem);margin-bottom:10px;
-            background:linear-gradient(90deg,#fbbf24,#fff8e7,#ffd700,#fff8e7,#fbbf24);
-            background-size:200% auto;
-            -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-            animation:shine 3s linear infinite;
-            filter:drop-shadow(0 3px 10px rgba(0,0,0,1));
-        ">Site is Now Live!</h2>
-
-        <p style="color:#111;font-size:.9rem;line-height:1.7;margin-bottom:20px;">
-            <strong style="color:#000;">{{ $siteName }}</strong> has been successfully unlocked.<br>
-            All visitors can now access the website.
+        <p class="admin-label">
+            Authorized inauguration access
         </p>
 
-        {{-- Countdown ring --}}
-        <p style="font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#222;margin-bottom:8px;font-weight:700;">Redirecting to home in</p>
-        <div style="position:relative;width:76px;height:76px;margin:0 auto 10px;">
-            <svg viewBox="0 0 76 76" width="76" height="76" style="transform:rotate(-90deg);">
-                <defs>
-                    <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#22c55e"/>
-                        <stop offset="100%" stop-color="#fbbf24"/>
-                    </linearGradient>
-                </defs>
-                <circle cx="38" cy="38" r="33" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>
-                <circle id="r-fill" cx="38" cy="38" r="33" fill="none" stroke="url(#rg)" stroke-width="5"
-                        stroke-linecap="round" stroke-dasharray="207" stroke-dashoffset="0"
-                        style="transition:stroke-dashoffset 1s linear;"/>
-            </svg>
-            <div id="r-num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:700;font-family:'Cinzel',serif;color:#000;">5</div>
-        </div>
-        <p style="font-size:.78rem;color:#333;font-weight:600;">Taking you to the home page&hellip;</p>
+    </section>
 
-        {{-- Progress bar --}}
-        <div style="margin-top:14px;height:4px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;max-width:260px;margin-left:auto;margin-right:auto;">
-            <div id="r-prog" style="height:100%;border-radius:4px;background:linear-gradient(90deg,#22c55e,#fbbf24);width:100%;transition:width 1s linear;"></div>
+
+    <!-- Footer -->
+
+    <footer class="footer">
+
+        A NEW BEGINNING · A NEW JOURNEY · A COMMITMENT TO SERVICE
+
+    </footer>
+
+</main>
+
+
+<!-- ======================================
+     REAL HUMAN APPLAUSE AUDIO
+====================================== -->
+
+<audio
+    id="applause-audio"
+    src="{{ asset('applause.mp3') }}"
+    preload="auto"
+    loop
+    playsinline>
+</audio>
+
+
+<!-- ======================================
+     CONFETTI CANVAS
+====================================== -->
+
+<canvas id="confetti"></canvas>
+
+
+<!-- ======================================
+     BOTTOM CELEBRATION PANEL
+====================================== -->
+
+<div class="celebrate" id="celebrate-overlay">
+
+    <div class="celebrate-card">
+
+        <!-- Success icon -->
+
+        <div class="success-icon">
+
+            <i class="fas fa-check"></i>
+
         </div>
+
+
+        <!-- Success message -->
+
+        <div class="celebrate-info">
+
+            <h2 class="celebrate-title">
+                The Website Is Now Live!
+            </h2>
+
+            <p class="celebrate-message">
+
+                <strong>{{ $siteName }}</strong>
+
+                has been successfully inaugurated and unlocked.
+
+                <br>
+
+                Let the journey begin!
+
+            </p>
+
+        </div>
+
+
+        <!-- Countdown -->
+
+        <div class="countdown-section">
+
+            <div class="countdown-label">
+                REDIRECTING IN
+            </div>
+
+            <div class="countdown" id="countdown">
+                10
+            </div>
+
+            <div class="countdown-unit">
+                SECONDS
+            </div>
+
+            <div class="progress">
+
+                <div
+                    class="progress-fill"
+                    id="progress-fill">
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
+
 </div>
+
 
 <script>
-// ── Stars ────────────────────────────────────
+
+/* ==========================================
+   BACKGROUND STARS
+========================================== */
+
 (function(){
-    var layer=document.getElementById('stars');
-    for(var i=0;i<120;i++){
-        var s=document.createElement('div');s.className='star';
-        var size=(Math.random()*2.5+.5)+'px';
-        s.style.cssText='width:'+size+';height:'+size+';top:'+(Math.random()*100)+'%;left:'+(Math.random()*100)+'%;--dur:'+(Math.random()*4+2)+'s;--delay:-'+(Math.random()*5)+'s;opacity:'+(Math.random()*.5+.1);
-        layer.appendChild(s);
+
+    const layer = document.getElementById('stars');
+
+    for(let i=0; i<100; i++){
+
+        const star = document.createElement('div');
+
+        star.className = 'star';
+
+        const size = Math.random()*2.5+1;
+
+        star.style.cssText = `
+            width:${size}px;
+            height:${size}px;
+            top:${Math.random()*100}%;
+            left:${Math.random()*100}%;
+            --duration:${Math.random()*4+2}s;
+        `;
+
+        layer.appendChild(star);
+
     }
+
 })();
 
-// ── Unlock via fetch ─────────────────────────
-function doUnlock() {
-    var btn = document.getElementById('unlock-btn');
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Unlocking…';
 
-    fetch('{{ route('site.unlock') }}', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        }
-    })
-    .then(function(r){ return r.json(); })
-    .then(function(data){
-        if (data.ok) showCelebration(data.redirect || '{{ route('home') }}');
-    })
-    .catch(function(){ btn.disabled=false; btn.innerHTML='<i class="fas fa-unlock-alt"></i> Unlock Site'; });
+/* ==========================================
+   AUDIO - LOCAL HUMAN APPLAUSE
+========================================== */
+
+const applauseAudio =
+    document.getElementById('applause-audio');
+
+function prepareApplause(){
+
+    applauseAudio.volume = 0.85;
+
+    // Prepare audio playback on user interaction.
+
+    applauseAudio.muted = true;
+
+    const playPromise = applauseAudio.play();
+
+    if(playPromise){
+
+        playPromise.catch(function(error){
+
+            console.warn(
+                'Applause preparation failed:',
+                error
+            );
+
+        });
+
+    }
+
 }
 
-// ── Show celebration overlay ─────────────────
-function showCelebration(redirectUrl) {
-    var overlay = document.getElementById('celebrate-overlay');
-    overlay.style.display = 'flex';
 
-    // Animate check
-    setTimeout(function(){
-        document.getElementById('cel-check').style.transform = 'scale(1)';
-    }, 100);
+function startApplause(){
 
-    // Burst rings
-    var bw = document.getElementById('burst-wrap');
-    ['rgba(255,210,50,.8)','rgba(100,220,120,.6)','rgba(80,160,255,.5)'].forEach(function(color, i){
-        var el = document.createElement('div');
-        el.style.cssText = 'position:fixed;top:50%;left:50%;width:280px;height:280px;border-radius:50%;border:3px solid '+color+';pointer-events:none;animation:burst-ring '+(1.4+i*.3)+'s ease-out '+(i*.25)+'s forwards;';
-        bw.appendChild(el);
+    applauseAudio.muted = false;
+
+    applauseAudio.volume = 0.85;
+
+    if(applauseAudio.paused){
+
+        applauseAudio.play().catch(function(error){
+
+            console.warn(
+                'Unable to play applause:',
+                error
+            );
+
+        });
+
+    }
+
+}
+
+
+function stopApplause(){
+
+    applauseAudio.pause();
+
+    applauseAudio.currentTime = 0;
+
+    applauseAudio.muted = true;
+
+}
+
+
+/* ==========================================
+   UNLOCK WEBSITE
+========================================== */
+
+let unlocking = false;
+
+function doUnlock(){
+
+    if(unlocking) return;
+
+    unlocking = true;
+
+    const btn =
+        document.getElementById('unlock-btn');
+
+    btn.disabled = true;
+
+    btn.innerHTML = `
+        <i class="fas fa-spinner fa-spin"></i>
+        UNLOCKING WEBSITE...
+    `;
+
+
+    // Prepare applause from guest interaction.
+
+    prepareApplause();
+
+
+    fetch('{{ route('site.unlock') }}',{
+
+        method:'POST',
+
+        headers:{
+
+            'X-CSRF-TOKEN':'{{ csrf_token() }}',
+
+            'Accept':'application/json',
+
+            'Content-Type':'application/json'
+
+        }
+
+    })
+
+    .then(function(response){
+
+        if(!response.ok){
+
+            throw new Error('Unlock request failed');
+
+        }
+
+        return response.json();
+
+    })
+
+    .then(function(data){
+
+        if(data.ok){
+
+            // Play real human applause.
+
+            startApplause();
+
+
+            // Start celebration.
+
+            showCelebration(
+                data.redirect || '{{ route('home') }}'
+            );
+
+        }else{
+
+            throw new Error(
+                data.message || 'Unable to unlock'
+            );
+
+        }
+
+    })
+
+    .catch(function(error){
+
+        console.error(error);
+
+        stopApplause();
+
+        unlocking = false;
+
+        btn.disabled = false;
+
+        btn.innerHTML = `
+            <i class="fas fa-unlock-alt"></i>
+            UNLOCK WEBSITE
+        `;
+
+        alert(
+            'Unable to unlock the website. Please try again.'
+        );
+
     });
 
-    // Confetti
-    var canvas = document.getElementById('conf-canvas');
-    canvas.style.display = 'block';
-    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-    var ctx = canvas.getContext('2d');
-    var cols = ['#fbbf24','#22c55e','#60a5fa','#f472b6','#a78bfa','#fb923c','#fff'];
-    var pieces = [];
-    for(var i=0;i<160;i++){
-        pieces.push({
-            x:Math.random()*canvas.width, y:Math.random()*canvas.height - canvas.height,
-            w:Math.random()*10+5, h:Math.random()*5+3,
-            color:cols[Math.floor(Math.random()*cols.length)],
-            rot:Math.random()*360, vx:(Math.random()-.5)*3,
-            vy:Math.random()*4+2, vr:Math.random()*6-3, op:1
-        });
-    }
-    var confStart = null;
-    function drawConf(ts){
-        if(!confStart) confStart=ts;
-        ctx.clearRect(0,0,canvas.width,canvas.height);
-        pieces.forEach(function(p){
-            p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr;
-            if(ts-confStart>3000) p.op=Math.max(0,p.op-.012);
-            ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
-            ctx.globalAlpha=p.op; ctx.fillStyle=p.color;
-            ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
-        });
-        if(ts-confStart<6000) requestAnimationFrame(drawConf);
-        else ctx.clearRect(0,0,canvas.width,canvas.height);
-    }
-    requestAnimationFrame(drawConf);
-
-    // Countdown
-    var total=5, remaining=5;
-    var numEl=document.getElementById('r-num');
-    var ringEl=document.getElementById('r-fill');
-    var progEl=document.getElementById('r-prog');
-    var circ=2*Math.PI*33;
-    function tick(){
-        numEl.textContent=remaining;
-        ringEl.style.strokeDashoffset=circ*(1-remaining/total);
-        progEl.style.width=(remaining/total*100)+'%';
-    }
-    tick();
-    var iv=setInterval(function(){
-        remaining--;
-        tick();
-        if(remaining<=0){
-            clearInterval(iv);
-            setTimeout(function(){ window.location.href=redirectUrl; },600);
-        }
-    },1000);
 }
+
+
+/* ==========================================
+   CELEBRATION + 10 SECOND COUNTDOWN
+========================================== */
+
+function showCelebration(redirectUrl){
+
+    const overlay =
+        document.getElementById('celebrate-overlay');
+
+    overlay.classList.add('show');
+
+
+    // Start confetti.
+
+    startConfetti();
+
+
+    let remaining = 10;
+
+    const number =
+        document.getElementById('countdown');
+
+    const progress =
+        document.getElementById('progress-fill');
+
+
+    number.textContent = remaining;
+
+    progress.style.width = '100%';
+
+
+    const interval = setInterval(function(){
+
+        remaining--;
+
+        number.textContent = remaining;
+
+        progress.style.width =
+            (remaining/10*100)+'%';
+
+
+        if(remaining <= 0){
+
+            clearInterval(interval);
+
+            number.textContent = '0';
+
+            progress.style.width = '0%';
+
+
+            // Stop human applause at zero.
+
+            stopApplause();
+
+
+            // Brief final display before redirect.
+
+            setTimeout(function(){
+
+                window.location.href = redirectUrl;
+
+            },600);
+
+        }
+
+    },1000);
+
+}
+
+
+/* ==========================================
+   CONFETTI ANIMATION
+========================================== */
+
+function startConfetti(){
+
+    const canvas =
+        document.getElementById('confetti');
+
+    canvas.style.display = 'block';
+
+    const ctx = canvas.getContext('2d');
+
+
+    function resize(){
+
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.width = window.innerWidth*dpr;
+
+        canvas.height = window.innerHeight*dpr;
+
+        canvas.style.width = window.innerWidth+'px';
+
+        canvas.style.height = window.innerHeight+'px';
+
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    }
+
+    resize();
+
+
+    const colors = [
+
+        '#fbbf24',
+        '#22c55e',
+        '#60a5fa',
+        '#f472b6',
+        '#a78bfa',
+        '#fb923c',
+        '#ffffff'
+
+    ];
+
+
+    const pieces = [];
+
+    for(let i=0; i<180; i++){
+
+        pieces.push({
+
+            x:Math.random()*window.innerWidth,
+
+            y:Math.random()*window.innerHeight-window.innerHeight,
+
+            w:Math.random()*10+5,
+
+            h:Math.random()*7+3,
+
+            color:colors[
+                Math.floor(Math.random()*colors.length)
+            ],
+
+            rotation:Math.random()*360,
+
+            vx:(Math.random()-.5)*3,
+
+            vy:Math.random()*5+2,
+
+            vr:Math.random()*6-3
+
+        });
+
+    }
+
+
+    let startTime = null;
+
+
+    function draw(timestamp){
+
+        if(!startTime){
+
+            startTime = timestamp;
+
+        }
+
+        const elapsed = timestamp-startTime;
+
+
+        ctx.clearRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
+        );
+
+
+        pieces.forEach(function(p){
+
+            p.x += p.vx;
+
+            p.y += p.vy;
+
+            p.rotation += p.vr;
+
+
+            if(p.y > window.innerHeight+20){
+
+                p.y = -20;
+
+                p.x = Math.random()*window.innerWidth;
+
+            }
+
+
+            ctx.save();
+
+            ctx.translate(p.x,p.y);
+
+            ctx.rotate(p.rotation*Math.PI/180);
+
+            ctx.fillStyle = p.color;
+
+            ctx.fillRect(
+                -p.w/2,
+                -p.h/2,
+                p.w,
+                p.h
+            );
+
+            ctx.restore();
+
+        });
+
+
+        if(elapsed < 10000){
+
+            requestAnimationFrame(draw);
+
+        }else{
+
+            ctx.clearRect(
+                0,
+                0,
+                window.innerWidth,
+                window.innerHeight
+            );
+
+            canvas.style.display = 'none';
+
+        }
+
+    }
+
+
+    requestAnimationFrame(draw);
+
+}
+
 </script>
+
 </body>
 </html>
