@@ -94,6 +94,19 @@ class Announcement extends Model
         return str_starts_with($this->photo, 'http') ? $this->photo : asset('storage/' . $this->photo);
     }
 
+    /** Plain-text snippet of the description for the compact list cards. */
+    public function getPreviewAttribute(): ?string
+    {
+        if (!$this->description) {
+            return null;
+        }
+        // Put a space where paragraphs/lines/list items end so words don't run together.
+        $text = strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />', '</li>'], ' ', $this->description));
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES, 'UTF-8')));
+
+        return $text === '' ? null : \Illuminate\Support\Str::limit($text, 260);
+    }
+
     public function getIsExpiredAttribute(): bool
     {
         return $this->expiry_date !== null
