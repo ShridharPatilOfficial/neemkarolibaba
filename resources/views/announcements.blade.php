@@ -89,8 +89,8 @@
                             <span class="an-chip"><i class="fas fa-hourglass-half"></i>{{ $expired ? 'Expired on' : 'Valid till' }} {{ $a->expiry_date?->format('d M Y') }}</span>
                             <span class="an-chip"><i class="far fa-calendar"></i>Posted {{ $a->created_at?->format('d M Y') }}</span>
                         </div>
-                        @if($a->description)
-                        <div class="an-desc rich-text">{!! $a->description !!}</div>
+                        @if($a->description_html)
+                        <div class="an-desc rich-text">{!! $a->description_html !!}</div>
                         @endif
                     </div>
                 </template>

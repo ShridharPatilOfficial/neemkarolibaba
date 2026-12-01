@@ -58,10 +58,10 @@
 
         {{-- Description --}}
         <div class="mb-5">
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Description <span class="text-gray-400 font-normal">(shown on the Announcements page)</span></label>
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Description <span class="text-gray-400 font-normal">(shown on the Announcements page — web addresses become clickable links automatically; or select text and use the 🔗 button)</span></label>
             <div id="desc-editor" style="min-height:140px;"></div>
             {{-- No "required" here on purpose: a hidden required field blocks the form from submitting. --}}
-            <textarea name="description" id="desc-input" class="hidden">{{ old('description', $announcement?->description) }}</textarea>
+            <textarea name="description" id="desc-input" class="hidden">{{ old('description', $announcement?->description_html) }}</textarea>
             @error('description')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
         </div>
 
@@ -113,7 +113,7 @@
         theme: 'snow',
         placeholder: 'Full details shown on the Announcements page...',
         modules: { toolbar: [
-            ['bold', 'italic', 'underline'],
+            ['bold', 'italic', 'underline', 'link'],   // link: select text, click 🔗, paste the URL
             [{ list: 'ordered' }, { list: 'bullet' }],
             ['clean']
         ]}

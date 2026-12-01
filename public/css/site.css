@@ -1384,3 +1384,13 @@ html { font-size: 18px; scroll-behavior: smooth; }
   .an-modal-panel { max-height: 92vh; }
 }
 @keyframes an-pop { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* Clickable links inside announcement descriptions (popup) */
+.an-desc a {
+  color: #6d28d9;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.an-desc a:hover { color: #f97316; }
