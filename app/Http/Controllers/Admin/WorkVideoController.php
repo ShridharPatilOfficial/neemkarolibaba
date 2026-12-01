@@ -13,7 +13,7 @@ class WorkVideoController extends Controller
 
     public function index()
     {
-        $videos = WorkVideo::orderBy('sort_order')->get();
+        $videos = WorkVideo::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.work-videos.index', compact('videos'));
     }
 
@@ -32,14 +32,12 @@ class WorkVideoController extends Controller
             'youtube_url'   => ['required', 'url'],
             'thumbnail_url' => ['nullable', 'url'],
             'sort_order'    => ['nullable', 'integer'],
-            'post_year'     => ['nullable', 'integer', 'min:2000', 'max:2100'],
             'is_active'     => ['nullable', 'boolean'],
         ]);
 
         $nextOrder          = $this->nextSortOrder(WorkVideo::class);
         $data['is_active']  = $request->boolean('is_active');
         $data['sort_order'] = $data['sort_order'] ?? 0;
-        $data['post_year']  = $data['post_year'] ?? now()->year;
 
         $item = WorkVideo::create($data);
         $this->swapSortOrderIfConflict(WorkVideo::class, $item->id, $item->sort_order, $nextOrder);
@@ -61,14 +59,12 @@ class WorkVideoController extends Controller
             'youtube_url'   => ['required', 'url'],
             'thumbnail_url' => ['nullable', 'url'],
             'sort_order'    => ['nullable', 'integer'],
-            'post_year'     => ['nullable', 'integer', 'min:2000', 'max:2100'],
             'is_active'     => ['nullable', 'boolean'],
         ]);
 
         $oldOrder           = $workVideo->sort_order;
         $data['is_active']  = $request->boolean('is_active');
         $data['sort_order'] = $data['sort_order'] ?? 0;
-        $data['post_year']  = $data['post_year'] ?? now()->year;
 
         $workVideo->update($data);
         $this->swapSortOrderIfConflict(WorkVideo::class, $workVideo->id, $workVideo->sort_order, $oldOrder);
@@ -84,9 +80,10 @@ class WorkVideoController extends Controller
 
     public function reorder(Request $request)
     {
-        $ids = $request->input('ids', []);
+        $ids    = $request->input('ids', []);
+        $offset = max(0, (int) $request->input('offset', 0)); // rows before this page
         foreach ($ids as $index => $id) {
-            WorkVideo::where('id', $id)->update(['sort_order' => $index + 1]);
+            WorkVideo::where('id', $id)->update(['sort_order' => $offset + $index + 1]);
         }
         return response()->json(['ok' => true]);
     }

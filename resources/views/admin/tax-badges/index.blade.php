@@ -25,7 +25,7 @@
         <tbody class="divide-y divide-gray-50">
             @forelse($badges as $badge)
             <tr class="hover:bg-gray-50">
-                <td class="px-4 py-3 text-gray-400">{{ $loop->iteration }}</td>
+                <td class="px-4 py-3 text-gray-400">{{ $badges->firstItem() + $loop->index }}</td>
                 <td class="px-4 py-3">
                     <span class="bg-orange-100 text-orange-700 font-bold text-xs px-3 py-1 rounded-full border border-orange-200">{{ $badge->label }}</span>
                 </td>
@@ -68,5 +68,8 @@
             @endforelse
         </tbody>
     </table>
+    @if($badges->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $badges->links() }}</div>
+    @endif
 </div>
 @endsection

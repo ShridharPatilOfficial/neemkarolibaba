@@ -69,6 +69,7 @@
                 </tbody>
             </table>
         </div>
+        <div class="mt-10">{{ $profiles->links() }}</div>
         @else
         <p class="text-center text-gray-500 py-12">Organisation profile information coming soon.</p>
         @endif

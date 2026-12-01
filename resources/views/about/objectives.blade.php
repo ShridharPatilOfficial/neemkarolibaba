@@ -142,7 +142,7 @@
 <div style="background:linear-gradient(135deg,#0C0920 0%,#150D35 100%);padding:2.5rem 1rem;">
     <div class="max-w-4xl mx-auto text-center">
         <p style="color:rgba(255,255,255,.75);font-size:.95rem;line-height:1.9;max-width:750px;margin:0 auto;">
-            The {{ $siteName }} was established with a broad, people-first mandate — from healthcare and education to cultural preservation, environmental protection, and disaster relief. Below are the <strong style="color:#FCD34D;">{{ $objectives->count() }} core objectives</strong> that guide our work.
+            The {{ $siteName }} was established with a broad, people-first mandate — from healthcare and education to cultural preservation, environmental protection, and disaster relief. Below are the <strong style="color:#FCD34D;">{{ $objectives->total() }} core objectives</strong> that guide our work.
         </p>
     </div>
 </div>
@@ -158,12 +158,13 @@
                 $animClasses = ['anim-fadeup','anim-fadeleft','anim-zoom','anim-faderight','anim-flipup','anim-bounce'];
                 $anim = $animClasses[$loop->index % count($animClasses)];
                 $delay = ($loop->index % 2) * 100;
+                $objNo = $objectives->firstItem() + $loop->index; // keeps numbering correct on page 2+
             @endphp
             <div class="obj-card {{ $anim }} bg-white rounded-2xl border border-gray-100 shadow-sm flex flex-col relative"
                  style="transition-delay: {{ $delay }}ms;">
 
                 {{-- Corner ribbon --}}
-                <div class="obj-ribbon">0{{ $loop->iteration }}</div>
+                <div class="obj-ribbon">{{ str_pad($objNo, 2, '0', STR_PAD_LEFT) }}</div>
 
                 {{-- Optional image --}}
                 @if($obj->image_url)
@@ -177,7 +178,7 @@
                     <div class="flex items-start gap-3 mb-3">
                         @if(!$obj->image_url)
                         <div class="obj-num w-10 h-10 rounded-full bg-orange-500 flex items-center justify-center shadow-md">
-                            <span class="text-white font-black text-sm">{{ $loop->iteration }}</span>
+                            <span class="text-white font-black text-sm">{{ $objNo }}</span>
                         </div>
                         @endif
                         <h3 class="obj-title font-bold text-gray-900 text-base leading-snug pt-1">{{ $obj->title }}</h3>
@@ -190,6 +191,7 @@
             </div>
             @endforeach
         </div>
+        <div class="mt-10">{{ $objectives->links() }}</div>
 
         @else
         <div class="text-center py-24">

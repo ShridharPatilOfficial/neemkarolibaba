@@ -54,5 +54,8 @@
             @endforelse
         </tbody>
     </table>
+    @if($members->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $members->links() }}</div>
+    @endif
 </div>
 @endsection

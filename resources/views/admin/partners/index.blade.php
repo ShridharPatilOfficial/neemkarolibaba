@@ -48,5 +48,8 @@
             @endforelse
         </tbody>
     </table>
+    @if($partners->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $partners->links() }}</div>
+    @endif
 </div>
 @endsection

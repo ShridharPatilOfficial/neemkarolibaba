@@ -14,7 +14,7 @@ class FounderMemberController extends Controller
 
     public function index()
     {
-        $members = FounderMember::orderBy('sort_order')->get();
+        $members = FounderMember::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.members.index', compact('members'));
     }
 

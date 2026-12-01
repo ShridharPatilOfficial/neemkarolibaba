@@ -14,7 +14,7 @@ class SliderController extends Controller
 
     public function index()
     {
-        $sliders = Slider::orderBy('sort_order')->get();
+        $sliders = Slider::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
         return view('admin.sliders.index', compact('sliders'));
     }
 

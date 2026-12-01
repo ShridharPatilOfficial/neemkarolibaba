@@ -60,6 +60,7 @@
             @endif
             @endforeach
         </div>
+        <div class="mt-10">{{ $documents->links() }}</div>
         @else
         <p class="text-center text-gray-500 py-12">No documents found.</p>
         @endif

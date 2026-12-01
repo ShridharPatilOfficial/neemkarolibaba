@@ -57,6 +57,9 @@
             @endforelse
         </tbody>
     </table>
+    @if($principles->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $principles->links() }}</div>
+    @endif
 </div>
 
 <div class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm text-blue-700 flex items-start gap-3">

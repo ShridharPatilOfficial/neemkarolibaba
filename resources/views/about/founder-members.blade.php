@@ -69,6 +69,7 @@
             </div>
             @endforeach
         </div>
+        <div class="mt-10">{{ $members->links() }}</div>
         @else
         <p class="text-center text-gray-500 py-12">No founder members found.</p>
         @endif

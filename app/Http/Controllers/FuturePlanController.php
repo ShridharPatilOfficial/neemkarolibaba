@@ -7,22 +7,14 @@ class FuturePlanController extends Controller
 {
     public function index(Request $request)
     {
-        $currentYear = (int) now()->format('Y');
-        $year        = $request->input('year') ? (int) $request->input('year') : $currentYear;
-        $perPage     = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 25;
+        $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 50;
 
         $items = FuturePlan::where('is_active', true)
-            ->where('post_year', $year)
-            ->latest()
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
             ->paginate($perPage)
             ->withQueryString();
 
-        $availYears = FuturePlan::where('is_active', true)
-            ->selectRaw('post_year as y')
-            ->groupBy('post_year')
-            ->orderByDesc('post_year')
-            ->pluck('y');
-
-        return view('future-plan', compact('items', 'availYears', 'year', 'currentYear', 'perPage'));
+        return view('future-plan', compact('items', 'perPage'));
     }
 }

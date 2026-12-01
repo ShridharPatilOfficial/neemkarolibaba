@@ -37,5 +37,8 @@
             @endforelse
         </tbody>
     </table>
+    @if($profiles->hasPages())
+    <div class="px-4 py-3 border-t border-gray-100">{{ $profiles->links() }}</div>
+    @endif
 </div>
 @endsection

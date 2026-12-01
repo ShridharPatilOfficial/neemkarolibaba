@@ -3,21 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\WorkVideo;
+use Illuminate\Http\Request;
 
 class WorkInActionController extends Controller
 {
-    public function index(\Illuminate\Http\Request $request)
+    public function index(Request $request)
     {
-        $perPage     = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 25;
-        $currentYear = now()->year;
-        $year        = (int) $request->input('year', $currentYear);
+        $perPage = in_array((int) $request->input('per_page'), [25, 50, 100]) ? (int) $request->input('per_page') : 50;
 
         $videos = WorkVideo::where('is_active', true)
-            ->where('post_year', $year)
-            ->latest()
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
             ->paginate($perPage)
             ->withQueryString();
 
-        return view('work-in-action', compact('videos', 'perPage', 'year', 'currentYear'));
+        return view('work-in-action', compact('videos', 'perPage'));
     }
 }

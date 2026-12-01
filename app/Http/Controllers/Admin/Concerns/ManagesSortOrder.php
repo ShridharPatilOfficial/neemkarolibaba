@@ -6,7 +6,7 @@ trait ManagesSortOrder
 {
     /**
      * Get the next available sort_order (max + 1) for a model,
-     * optionally scoped to extra conditions (e.g. post_year).
+     * optionally scoped to extra conditions (e.g. ['category' => 'news']).
      */
     protected function nextSortOrder(string $modelClass, array $scope = []): int
     {
