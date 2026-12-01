@@ -18,16 +18,17 @@
     @include('admin.partials.list-order-toggle')
 </div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-    <table class="w-full text-sm table-fixed">
+    {{-- Inline table-layout: the compiled CSS has no "table-fixed" class, so long text pushed Edit/Delete off-screen --}}
+    <table class="w-full text-sm" style="table-layout:fixed">
         <colgroup>
-            <col style="width:36px">
-            <col style="width:80px">
-            <col>
-            <col style="width:220px">
-            <col style="width:56px">
-            <col style="width:64px">
-            <col style="width:100px">
-            <col style="width:96px">
+            <col style="width:36px">   {{-- drag --}}
+            <col style="width:88px">   {{-- thumb --}}
+            <col>                      {{-- title: takes the remaining space --}}
+            <col style="width:200px">  {{-- description: one line, cut with … --}}
+            <col style="width:48px">   {{-- # --}}
+            <col style="width:68px">   {{-- active --}}
+            <col style="width:100px">  {{-- created --}}
+            <col style="width:110px">  {{-- actions --}}
         </colgroup>
         <thead class="bg-gray-50 border-b border-gray-200">
             <tr>
@@ -57,8 +58,8 @@
                     </div>
                     @endif
                 </td>
-                <td class="py-3 px-4 font-semibold text-gray-800 truncate">{{ $v->title }}</td>
-                <td class="py-3 px-4 text-gray-500 text-xs truncate">{{ Str::limit(strip_tags($v->description), 80) }}</td>
+                <td class="py-3 px-4 font-semibold text-gray-800 truncate" title="{{ $v->title }}">{{ $v->title }}</td>
+                <td class="py-3 px-4 text-gray-500 text-xs truncate" title="{{ Str::limit(strip_tags($v->description), 300) }}">{{ Str::limit(strip_tags($v->description), 80) }}</td>
                 <td class="py-3 px-4 text-center text-gray-400 font-mono text-xs">{{ $v->sort_order }}</td>
                 <td class="py-3 px-4">
                     <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold {{ $v->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
@@ -66,7 +67,7 @@
                     </span>
                 </td>
                 <td class="py-3 px-4 text-gray-500 text-xs whitespace-nowrap" title="{{ $v->created_at?->format('d M Y, h:i A') }}">{{ $v->created_at?->format('d M Y') }}</td>
-                <td class="py-3 px-4 text-right">
+                <td class="py-3 px-4 text-right whitespace-nowrap">
                     <a href="{{ route('admin.work-videos.edit', $v) }}" class="text-blue-600 hover:text-blue-800 mr-2 text-xs font-semibold">Edit</a>
                     <form method="POST" action="{{ route('admin.work-videos.destroy', $v) }}" class="inline" onsubmit="return confirm('Delete?')">
                         @csrf @method('DELETE')

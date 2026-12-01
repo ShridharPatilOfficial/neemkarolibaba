@@ -20,7 +20,7 @@
     @include('admin.partials.list-order-toggle')
 </div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-    <table class="w-full text-sm table-fixed">
+    <table class="w-full text-sm" style="table-layout:fixed">
         <colgroup>
             <col style="width:36px">
             <col>
