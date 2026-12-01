@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
@@ -10,11 +11,14 @@ use Illuminate\Http\Request;
 
 class TaxBadgeController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
-        $badges = TaxBadge::with('document')->orderBy('sort_order')->orderBy('id')->paginate(50);
+        $query = TaxBadge::with('document');
+        $this->applySearch($query, ['label']);
+        $badges = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.tax-badges.index', compact('badges'));
     }
 

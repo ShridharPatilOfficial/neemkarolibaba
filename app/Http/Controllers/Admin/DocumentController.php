@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\Document;
@@ -10,12 +11,15 @@ use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
         // Admin sees ALL documents (active and inactive)
-        $documents = Document::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
+        $query = Document::query();
+        $this->applySearch($query, ['name']);
+        $documents = $this->applyListOrder($query, true)->paginate(50)->withQueryString();
         return view('admin.documents.index', compact('documents'));
     }
 

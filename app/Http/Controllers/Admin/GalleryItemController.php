@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\GalleryItem;
@@ -10,11 +11,14 @@ use Illuminate\Support\Facades\Storage;
 
 class GalleryItemController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index(Request $request)
     {
-        $items = GalleryItem::orderBy('sort_order')->paginate(50);
+        $query = GalleryItem::query();
+        $this->applySearch($query, ['headline']);
+        $items = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.gallery.index', compact('items'));
     }
 

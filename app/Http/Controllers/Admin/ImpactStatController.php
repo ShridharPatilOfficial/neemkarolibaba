@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\ImpactStat;
@@ -9,11 +10,14 @@ use Illuminate\Http\Request;
 
 class ImpactStatController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
-        $stats = ImpactStat::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
+        $query = ImpactStat::query();
+        $this->applySearch($query, ['number_value', 'label']);
+        $stats = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.stats.index', compact('stats'));
     }
 

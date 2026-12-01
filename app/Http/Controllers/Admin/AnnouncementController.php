@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use Illuminate\Http\Request;
@@ -10,9 +11,12 @@ use Illuminate\Validation\Rule;
 
 class AnnouncementController extends Controller
 {
+    use FiltersAdminList;
     public function index()
     {
-        $announcements = Announcement::orderByDesc('created_at')->orderByDesc('id')->paginate(50);
+        $query = Announcement::query();
+        $this->applySearch($query, ['short_name', 'description', 'tag']);
+        $announcements = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.announcements.index', compact('announcements'));
     }
 

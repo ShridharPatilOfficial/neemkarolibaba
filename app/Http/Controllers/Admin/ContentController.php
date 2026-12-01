@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ContentController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     private array $types = [
@@ -30,7 +32,9 @@ class ContentController extends Controller
     {
         $cfg = $this->resolve($type);
 
-        $query = ($cfg['model'])::orderBy('sort_order')->orderByDesc('created_at');
+        $query = ($cfg['model'])::query();
+        $this->applySearch($query, ['heading', 'description']);
+        $this->applyListOrder($query, true);
 
         if ($status = request('status')) {
             $query->where('is_active', $status === 'active');

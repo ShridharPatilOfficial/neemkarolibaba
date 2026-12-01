@@ -10,6 +10,14 @@
     </a>
 </div>
 
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search label…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $badges->total() }} result(s)</span>
+        @endif
+    </div>
+</div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm">
         <thead>
@@ -19,6 +27,7 @@
                 <th class="px-4 py-3 font-semibold text-gray-600">Linked Document</th>
                 <th class="px-4 py-3 font-semibold text-gray-600 w-20">Order</th>
                 <th class="px-4 py-3 font-semibold text-gray-600 w-20">Status</th>
+                <th class="px-4 py-3 font-semibold text-gray-600 w-28">Created</th>
                 <th class="px-4 py-3 font-semibold text-gray-600 w-28">Actions</th>
             </tr>
         </thead>
@@ -44,6 +53,7 @@
                         <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-semibold">Hidden</span>
                     @endif
                 </td>
+                <td class="px-4 py-3 text-gray-500 text-xs whitespace-nowrap" title="{{ $badge->created_at?->format('d M Y, h:i A') }}">{{ $badge->created_at?->format('d M Y') }}</td>
                 <td class="px-4 py-3">
                     <div class="flex items-center gap-2">
                         <a href="{{ route('admin.tax-badges.edit', $badge) }}"
@@ -63,7 +73,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="6" class="px-4 py-10 text-center text-gray-400 text-sm">No badges yet. Add your first one.</td>
+                <td colspan="7" class="px-4 py-10 text-center text-gray-400 text-sm">No badges yet. Add your first one.</td>
             </tr>
             @endforelse
         </tbody>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\Principle;
@@ -9,11 +10,14 @@ use Illuminate\Http\Request;
 
 class PrincipleController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
-        $principles = Principle::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
+        $query = Principle::query();
+        $this->applySearch($query, ['title', 'description']);
+        $principles = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.principles.index', compact('principles'));
     }
 

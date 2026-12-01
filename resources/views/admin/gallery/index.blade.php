@@ -8,6 +8,14 @@
         <i class="fas fa-plus mr-1"></i> Add Item
     </a>
 </div>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search headline…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $items->total() }} result(s)</span>
+        @endif
+    </div>
+</div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">
@@ -17,6 +25,7 @@
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold w-16">Type</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold w-20">Order</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold w-20">Active</th>
+                <th class="py-3 px-4 text-left text-gray-600 font-semibold w-28">Created</th>
                 <th class="py-3 px-4 text-right text-gray-600 font-semibold w-24">Actions</th>
             </tr>
         </thead>
@@ -45,6 +54,7 @@
                         {{ $item->is_active ? 'Yes' : 'No' }}
                     </span>
                 </td>
+                <td class="py-3 px-4 text-gray-500 text-xs whitespace-nowrap" title="{{ $item->created_at?->format('d M Y, h:i A') }}">{{ $item->created_at?->format('d M Y') }}</td>
                 <td class="py-3 px-4 text-right">
                     <a href="{{ route('admin.gallery.edit', $item) }}" class="text-blue-600 hover:text-blue-800 mr-2 text-xs font-semibold">Edit</a>
                     <form method="POST" action="{{ route('admin.gallery.destroy', $item) }}" class="inline" onsubmit="return confirm('Delete?')">
@@ -54,7 +64,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="py-10 text-center text-gray-400">No gallery items yet.</td></tr>
+            <tr><td colspan="7" class="py-10 text-center text-gray-400">No gallery items yet.</td></tr>
             @endforelse
         </tbody>
     </table>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\WorkVideo;
@@ -9,11 +10,14 @@ use Illuminate\Http\Request;
 
 class WorkVideoController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
-        $videos = WorkVideo::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
+        $query = WorkVideo::query();
+        $this->applySearch($query, ['title', 'description']);
+        $videos = $this->applyListOrder($query, true)->paginate(50)->withQueryString();
         return view('admin.work-videos.index', compact('videos'));
     }
 

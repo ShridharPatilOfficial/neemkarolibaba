@@ -1,11 +1,21 @@
 @extends('admin.layouts.app')
 @section('title','Work in Action — Videos')
 @section('content')
+@php $displayOrder = request('sort') === 'order'; @endphp
 <div class="flex justify-between items-center mb-5">
     <p class="text-gray-500 text-sm">YouTube videos shown in "Work in Action" section on home page</p>
     <a href="{{ route('admin.work-videos.create') }}" class="bg-purple-900 hover:bg-purple-800 text-white font-bold py-2 px-4 rounded-lg text-sm transition">
         <i class="fas fa-plus mr-1"></i> Add Video
     </a>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search title or description…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $videos->total() }} result(s)</span>
+        @endif
+    </div>
+    @include('admin.partials.list-order-toggle')
 </div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm table-fixed">
@@ -16,6 +26,7 @@
             <col style="width:220px">
             <col style="width:56px">
             <col style="width:64px">
+            <col style="width:100px">
             <col style="width:96px">
         </colgroup>
         <thead class="bg-gray-50 border-b border-gray-200">
@@ -26,6 +37,7 @@
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Description</th>
                 <th class="py-3 px-4 text-center text-gray-600 font-semibold">#</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Active</th>
+                <th class="py-3 px-4 text-left text-gray-600 font-semibold">Created</th>
                 <th class="py-3 px-4 text-right text-gray-600 font-semibold">Actions</th>
             </tr>
         </thead>
@@ -33,7 +45,7 @@
             @forelse($videos as $v)
             <tr class="sortable-row border-b border-gray-50 hover:bg-gray-50 transition" data-id="{{ $v->id }}">
                 <td class="py-3 px-2 text-center text-gray-300 drag-handle cursor-grab" title="Drag to reorder">
-                    <i class="fas fa-grip-vertical"></i>
+                    @if($displayOrder)<i class="fas fa-grip-vertical"></i>@endif
                 </td>
                 <td class="py-3 px-4">
                     @if($v->youtube_id)
@@ -53,6 +65,7 @@
                         {{ $v->is_active ? 'Yes' : 'No' }}
                     </span>
                 </td>
+                <td class="py-3 px-4 text-gray-500 text-xs whitespace-nowrap" title="{{ $v->created_at?->format('d M Y, h:i A') }}">{{ $v->created_at?->format('d M Y') }}</td>
                 <td class="py-3 px-4 text-right">
                     <a href="{{ route('admin.work-videos.edit', $v) }}" class="text-blue-600 hover:text-blue-800 mr-2 text-xs font-semibold">Edit</a>
                     <form method="POST" action="{{ route('admin.work-videos.destroy', $v) }}" class="inline" onsubmit="return confirm('Delete?')">
@@ -62,7 +75,7 @@
                 </td>
             </tr>
             @empty
-            <tr><td colspan="7" class="py-10 text-center text-gray-400">No videos yet. Add some to show in "Work in Action" section.</td></tr>
+            <tr><td colspan="8" class="py-10 text-center text-gray-400">No videos yet. Add some to show in "Work in Action" section.</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -72,11 +85,11 @@
 </div>
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+@if($displayOrder)<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>@endif
 <script>
 (function () {
     const tbody = document.getElementById('work-videos-tbody');
-    if (!tbody) return;
+    if (!tbody || typeof Sortable === 'undefined') return; // drag only in Display order
     const csrfToken = () =>
         document.querySelector('meta[name=csrf-token]')?.content ||
         document.querySelector('input[name=_token]')?.value || '';

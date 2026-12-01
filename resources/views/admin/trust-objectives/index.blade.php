@@ -15,6 +15,14 @@
 </div>
 @endif
 
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search title or description…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $objectives->total() }} result(s)</span>
+        @endif
+    </div>
+</div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">
@@ -24,6 +32,7 @@
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold">Title</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold hidden md:table-cell">Description</th>
                 <th class="py-3 px-4 text-left text-gray-600 font-semibold w-20">Active</th>
+                <th class="py-3 px-4 text-left text-gray-600 font-semibold w-28">Created</th>
                 <th class="py-3 px-4 text-right text-gray-600 font-semibold w-28">Actions</th>
             </tr>
         </thead>
@@ -48,6 +57,7 @@
                         {{ $obj->is_active ? 'Yes' : 'No' }}
                     </span>
                 </td>
+                <td class="py-3 px-4 text-gray-500 text-xs whitespace-nowrap" title="{{ $obj->created_at?->format('d M Y, h:i A') }}">{{ $obj->created_at?->format('d M Y') }}</td>
                 <td class="py-3 px-4 text-right">
                     <a href="{{ route('admin.trust-objectives.edit', $obj) }}" class="text-blue-600 hover:text-blue-800 mr-2 text-xs font-semibold">Edit</a>
                     <form method="POST" action="{{ route('admin.trust-objectives.destroy', $obj) }}" class="inline"
@@ -59,7 +69,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="6" class="py-10 text-center text-gray-400">No objectives yet. Click "Add Objective" to get started.</td>
+                <td colspan="7" class="py-10 text-center text-gray-400">No objectives yet. Click "Add Objective" to get started.</td>
             </tr>
             @endforelse
         </tbody>

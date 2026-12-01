@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Controller;
 use App\Models\OrgProfile;
 use Illuminate\Http\Request;
 
 class OrgProfileController extends Controller
 {
+    use FiltersAdminList;
     public function index()
     {
-        $profiles = OrgProfile::orderBy('sort_order')->orderBy('sl_no')->paginate(50);
+        $query = OrgProfile::query();
+        $this->applySearch($query, ['document_name', 'value']);
+        $profiles = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.org-profile.index', compact('profiles'));
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\FounderMember;
@@ -10,11 +11,14 @@ use Illuminate\Support\Facades\Storage;
 
 class FounderMemberController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
-        $members = FounderMember::orderBy('sort_order')->orderByDesc('created_at')->paginate(50);
+        $query = FounderMember::query();
+        $this->applySearch($query, ['name', 'role']);
+        $members = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.members.index', compact('members'));
     }
 

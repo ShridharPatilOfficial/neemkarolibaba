@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Admin\Concerns\ManagesSortOrder;
 use App\Http\Controllers\Controller;
 use App\Models\MediaCoverage;
@@ -10,11 +11,14 @@ use Illuminate\Support\Facades\Storage;
 
 class MediaCoverageController extends Controller
 {
+    use FiltersAdminList;
     use ManagesSortOrder;
 
     public function index()
     {
-        $query = MediaCoverage::orderBy('sort_order')->orderByDesc('created_at');
+        $query = MediaCoverage::query();
+        $this->applySearch($query, ['title', 'source_name', 'description']);
+        $this->applyListOrder($query, true);
 
         if ($cat = request('category')) $query->where('category', $cat);
         if ($status = request('status')) $query->where('is_active', $status === 'active');

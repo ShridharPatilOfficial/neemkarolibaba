@@ -2,9 +2,10 @@
 @section('title', ucfirst(str_replace('-', ' ', $type)))
 
 @section('content')
+@php $displayOrder = request('sort') === 'order'; @endphp
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div class="flex items-center gap-3">
-        <p class="text-gray-500 text-sm">Manage {{ strtolower($cfg['label']) }} records · drag rows to reorder</p>
+        <p class="text-gray-500 text-sm">Manage {{ strtolower($cfg['label']) }} records · choose <strong>Display order</strong> to drag &amp; reorder</p>
     </div>
     <div class="flex items-center gap-2 flex-wrap">
 
@@ -23,6 +24,15 @@
     </div>
 </div>
 
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search heading or description…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $items->total() }} result(s)</span>
+        @endif
+    </div>
+    @include('admin.partials.list-order-toggle')
+</div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm" style="table-layout:fixed">
         <colgroup>
@@ -50,7 +60,7 @@
         <tbody id="sortable-body" data-reorder-url="{{ route('admin.content.reorder', $type) }}" data-offset="{{ max(0, ($items->firstItem() ?? 1) - 1) }}">
             @forelse($items as $item)
             <tr class="border-b border-gray-50 hover:bg-gray-50 transition sortable-row" data-id="{{ $item->id }}">
-                <td class="py-3 px-3 text-gray-300 cursor-grab drag-handle"><i class="fas fa-grip-vertical text-sm"></i></td>
+                <td class="py-3 px-3 text-gray-300 cursor-grab drag-handle">@if($displayOrder)<i class="fas fa-grip-vertical text-sm"></i>@endif</td>
                 <td class="py-3 px-4">
                     @if($item->image_url)
                         <img src="{{ str_starts_with($item->image_url, 'http') ? $item->image_url : asset('storage/' . $item->image_url) }}"
@@ -95,11 +105,11 @@
 <div class="mt-4">{{ $items->appends(request()->query())->links() }}</div>
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+@if($displayOrder)<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>@endif
 <script>
 (function() {
     const tbody = document.getElementById('sortable-body');
-    if (!tbody) return;
+    if (!tbody || typeof Sortable === 'undefined') return; // drag only in Display order
     const csrfToken = () => document.querySelector('meta[name=csrf-token]')?.content
                           || document.querySelector('input[name=_token]')?.value
                           || '';

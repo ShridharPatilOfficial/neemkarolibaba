@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Controller;
 use App\Models\PresidentMessage;
 use Illuminate\Http\Request;
@@ -9,9 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 class PresidentMessageController extends Controller
 {
+    use FiltersAdminList;
     public function index()
     {
-        $messages = PresidentMessage::orderBy('id')->paginate(50);
+        $query = PresidentMessage::query();
+        $this->applySearch($query, ['president_name', 'president_title', 'message']);
+        $messages = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.president.index', compact('messages'));
     }
 

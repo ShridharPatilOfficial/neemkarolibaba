@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\FiltersAdminList;
 use App\Http\Controllers\Controller;
 use App\Models\AdminUser;
 use Illuminate\Http\Request;
@@ -9,9 +10,12 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminUserController extends Controller
 {
+    use FiltersAdminList;
     public function index()
     {
-        $users = AdminUser::orderBy('name')->paginate(50);
+        $query = AdminUser::query();
+        $this->applySearch($query, ['name', 'email']);
+        $users = $this->applyListOrder($query)->paginate(50)->withQueryString();
         return view('admin.users.index', compact('users'));
     }
 

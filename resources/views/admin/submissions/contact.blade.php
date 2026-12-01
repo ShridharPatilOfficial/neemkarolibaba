@@ -9,6 +9,14 @@
 <div class="flex justify-between items-center mb-5">
     <p class="text-gray-500 text-sm">{{ $submissions->total() }} total submission(s) — new submissions are marked as read when you open this page</p>
 </div>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search name, email, phone, message…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $submissions->total() }} result(s)</span>
+        @endif
+    </div>
+</div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">

@@ -12,6 +12,14 @@
         <i class="fas fa-plus mr-1"></i> Add Admin User
     </a>
 </div>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div class="flex flex-wrap items-center gap-3">
+        @include('admin.partials.list-search', ['placeholder' => 'Search name or email…'])
+        @if(request('q'))
+        <span class="text-xs text-gray-500">{{ $users->total() }} result(s)</span>
+        @endif
+    </div>
+</div>
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
     <table class="w-full text-sm">
         <thead class="bg-gray-50 border-b border-gray-200">
