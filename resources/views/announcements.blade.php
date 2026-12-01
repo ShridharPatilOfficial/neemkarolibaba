@@ -31,13 +31,15 @@
         </div>
 
         @if($announcements->count())
-        <div class="an-grid">
+        <div class="an-list">
             @foreach($announcements as $a)
             @php
                 $t       = $a->tag_info;
                 $expired = $a->is_expired;
             @endphp
             <article id="announcement-{{ $a->id }}" class="an-card {{ $expired ? 'is-expired' : '' }}" style="--tag: {{ $t['color'] }};">
+
+                {{-- Poster / photo: shown whole (never cropped); click to enlarge --}}
                 <div class="an-media">
                     @if($a->photo_url)
                         <img src="{{ $a->photo_url }}" alt="{{ $a->short_name }}" loading="lazy"
@@ -51,25 +53,29 @@
                     </span>
                 </div>
 
+                {{-- Text --}}
                 <div class="an-body">
                     <h2 class="an-title">{{ $a->short_name }}</h2>
 
+                    <div class="an-meta">
+                        <span class="an-chip">
+                            <i class="fas fa-hourglass-half"></i>
+                            {{ $expired ? 'Expired on' : 'Valid till' }} {{ $a->expiry_date?->format('d M Y') }}
+                        </span>
+                        <span class="an-chip">
+                            <i class="far fa-calendar"></i>
+                            Posted {{ $a->created_at?->format('d M Y') }}
+                        </span>
+                    </div>
+
                     @if($a->description)
-                    <div class="text-gray-500 text-sm rich-text card-desc-truncated" id="andesc-{{ $a->id }}">
+                    <div class="an-desc rich-text card-desc-truncated" id="andesc-{{ $a->id }}">
                         {!! $a->description !!}
                     </div>
-                    <button class="card-read-more mt-2" onclick="toggleDesc('andesc-{{ $a->id }}', this)">
+                    <button class="card-read-more" onclick="toggleDesc('andesc-{{ $a->id }}', this)">
                         Read More <i class="fas fa-chevron-down text-[10px]"></i>
                     </button>
                     @endif
-
-                    <div class="an-meta">
-                        <span><i class="far fa-calendar"></i>Posted {{ $a->created_at?->format('d M Y') }}</span>
-                        <span>
-                            <i class="fas fa-hourglass-half"></i>{{ $expired ? 'Expired on' : 'Valid till' }}
-                            {{ $a->expiry_date?->format('d M Y') }}
-                        </span>
-                    </div>
                 </div>
             </article>
             @endforeach
