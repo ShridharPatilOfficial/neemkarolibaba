@@ -9,6 +9,9 @@
     $hasVideo = (bool)$c->youtube_id;
     $hasLink  = (bool)$c->source_url;
     $horizontal = $horizontal ?? false;
+    // For the details popup: real cover only (not the placeholder), cleaned description
+    $mcPhoto = $c->cover_image_url ? (str_starts_with($c->cover_image_url,'http') ? $c->cover_image_url : asset('storage/'.$c->cover_image_url)) : null;
+    $mcHtml  = \App\Support\RichText::clean($c->description);
 @endphp
 
 @if($horizontal)
@@ -20,8 +23,8 @@
     {{-- Thumbnail (fixed width left panel) --}}
     <div class="relative flex-shrink-0 overflow-hidden bg-gray-100" style="width:220px; height:160px;">
         <img src="{{ $img }}" alt="{{ $c->title }}"
-             class="group-hover:scale-105 transition-transform duration-500 cursor-zoom-in"
-             onclick="imgLb(this)" data-full="{{ $img }}" data-caption="{{ $c->title }}"
+             class="group-hover:scale-105 transition-transform duration-500 cursor-pointer"
+             data-detail-open="mc-{{ $c->id }}"
              style="width:100%;height:100%;object-fit:contain;display:block;background:#f8f8f8;">
 
         {{-- Category badge --}}
@@ -53,16 +56,16 @@
         </div>
 
         {{-- Title --}}
-        <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2 group-hover:text-orange-600 transition-colors">{{ $c->title }}</h3>
+        <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2 group-hover:text-orange-600 transition-colors"><a href="#" class="cd-title-link" data-detail-open="mc-{{ $c->id }}">{{ $c->title }}</a></h3>
 
         {{-- Description --}}
-        @if($c->description)
+        @if($mcHtml)
         <div class="flex-1 mb-3">
             <div class="text-gray-500 text-xs rich-text card-desc-truncated" id="desc-{{ $c->id }}">
-                {!! $c->description !!}
+                {!! $mcHtml !!}
             </div>
-            <button class="card-read-more" onclick="toggleDesc('desc-{{ $c->id }}', this)">
-                Read More <i class="fas fa-chevron-down text-[10px]"></i>
+            <button type="button" class="card-read-more" data-detail-open="mc-{{ $c->id }}">
+                Read More <i class="fas fa-chevron-right text-[10px]"></i>
             </button>
         </div>
         @else
@@ -93,9 +96,8 @@
     {{-- Thumbnail --}}
     <div class="relative overflow-hidden h-48 bg-gray-100">
         <img src="{{ $img }}" alt="{{ $c->title }}"
-             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-zoom-in"
-             onclick="imgLb(this)" data-full="{{ $img }}" data-caption="{{ $c->title }}"
-             style="cursor:zoom-in;">
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
+             data-detail-open="mc-{{ $c->id }}">
         <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
 
         <span class="absolute top-3 left-3 {{ $catColor }} text-white text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1">
@@ -124,14 +126,14 @@
     </div>
 
     <div class="p-5 flex flex-col flex-1">
-        <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2 line-clamp-2">{{ $c->title }}</h3>
-        @if($c->description)
+        <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2 line-clamp-2"><a href="#" class="cd-title-link" data-detail-open="mc-{{ $c->id }}">{{ $c->title }}</a></h3>
+        @if($mcHtml)
         <div class="flex-1 mb-3">
             <div class="text-gray-500 text-xs rich-text card-desc-truncated" id="vdesc-{{ $c->id }}">
-                {!! $c->description !!}
+                {!! $mcHtml !!}
             </div>
-            <button class="card-read-more" onclick="toggleDesc('vdesc-{{ $c->id }}', this)">
-                Read More <i class="fas fa-chevron-down text-[10px]"></i>
+            <button type="button" class="card-read-more" data-detail-open="mc-{{ $c->id }}">
+                Read More <i class="fas fa-chevron-right text-[10px]"></i>
             </button>
         </div>
         @else
@@ -155,5 +157,35 @@
     </div>
 </div>
 @endif
+
+{{-- Full details, copied into the popup when opened (partials/detail-popup) --}}
+<template id="detail-mc-{{ $c->id }}">
+    @if($mcPhoto)
+    <div class="an-m-media"><img src="{{ $mcPhoto }}" alt="{{ $c->title }}" onclick="imgLb(this)" data-caption="{{ $c->title }}"></div>
+    @endif
+    @if($hasVideo)
+    <div class="cd-m-video"><iframe src="https://www.youtube.com/embed/{{ $c->youtube_id }}?rel=0" title="{{ $c->title }}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    @endif
+    <div class="an-m-content">
+        <h2 class="an-m-title" id="detail-modal-title">{{ $c->title }}</h2>
+        <div class="an-meta">
+            <span class="an-chip"><i class="fas fa-broadcast-tower"></i>{{ $c->source_name }}</span>
+            @if($c->published_date)
+            <span class="an-chip"><i class="far fa-calendar"></i>{{ $c->published_date->format('d M Y') }}</span>
+            @endif
+            <span class="an-chip"><i class="fas fa-tag"></i>{{ $catLabel }}</span>
+        </div>
+        @if($mcHtml)
+        <div class="an-desc rich-text">{!! $mcHtml !!}</div>
+        @endif
+        @if($hasLink)
+        <div class="cd-m-actions">
+            <a href="{{ $c->source_url }}" target="_blank" rel="noopener noreferrer" class="cd-m-btn">
+                <i class="fas fa-external-link-alt"></i> Read Article
+            </a>
+        </div>
+        @endif
+    </div>
+</template>
 
 @endforeach

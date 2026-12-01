@@ -348,11 +348,16 @@
                     $ytId = $ym[1] ?? null;
                     $img = $ytId ? "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg" : null;
                 }
+                // For the details popup: real photo only, YouTube video if any, cleaned description
+                $actPhoto = $activity->image_url ? (str_starts_with($activity->image_url,'http') ? $activity->image_url : asset('storage/'.$activity->image_url)) : null;
+                preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]+)/', $activity->youtube_url ?? '', $aym);
+                $actYt   = $aym[1] ?? null;
+                $actHtml = \App\Support\RichText::clean($activity->description);
             @endphp
             <div class="act-card {{ $i === 0 ? 'act-featured' : 'act-small' }} reveal reveal-delay-{{ $i+1 }}">
                 <div class="act-img">
                     @if($img)
-                    <img src="{{ $img }}" alt="{{ $activity->heading }}">
+                    <img src="{{ $img }}" alt="{{ $activity->heading }}" style="cursor:pointer;" data-detail-open="act-{{ $activity->id }}">
                     @else
                     <div style="height:{{ $i===0?'320px':'170px' }};background:linear-gradient(135deg,#f3e8ff,#fff7ed);display:flex;align-items:center;justify-content:center;">
                         <i class="fas fa-hands-helping text-purple-200 text-4xl"></i>
@@ -361,14 +366,31 @@
                 </div>
                 <div class="act-body">
                     <span class="act-tag"><i class="fas fa-circle" style="font-size:.4rem;"></i> Activity</span>
-                    <h3 class="act-title">{{ $activity->heading }}</h3>
+                    <h3 class="act-title"><a href="#" class="cd-title-link" data-detail-open="act-{{ $activity->id }}">{{ $activity->heading }}</a></h3>
                     <div class="act-text rich-text card-desc-truncated" id="hadesc-{{ $activity->id }}">
-                        {!! $activity->description !!}
+                        {!! $actHtml !!}
                     </div>
-                    <button class="card-read-more" onclick="toggleDesc('hadesc-{{ $activity->id }}', this)">
-                        Read More <i class="fas fa-chevron-down text-[10px]"></i>
+                    <button type="button" class="card-read-more" data-detail-open="act-{{ $activity->id }}">
+                        Read More <i class="fas fa-chevron-right text-[10px]"></i>
                     </button>
                 </div>
+                <template id="detail-act-{{ $activity->id }}">
+                    @if($actPhoto)
+                    <div class="an-m-media"><img src="{{ $actPhoto }}" alt="{{ $activity->heading }}" onclick="imgLb(this)" data-caption="{{ $activity->heading }}"></div>
+                    @endif
+                    @if($actYt)
+                    <div class="cd-m-video"><iframe src="https://www.youtube.com/embed/{{ $actYt }}" title="{{ $activity->heading }}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+                    @endif
+                    <div class="an-m-content">
+                        <h2 class="an-m-title" id="detail-modal-title">{{ $activity->heading }}</h2>
+                        @if($activity->created_at)
+                        <div class="an-meta"><span class="an-chip"><i class="far fa-calendar"></i>Posted {{ $activity->created_at->format('d M Y') }}</span></div>
+                        @endif
+                        @if($actHtml)
+                        <div class="an-desc rich-text">{!! $actHtml !!}</div>
+                        @endif
+                    </div>
+                </template>
             </div>
             @endforeach
         </div>
@@ -396,21 +418,43 @@
             @foreach($events as $i => $event)
             @php
                 $eventImg = $event->image_url ? (str_starts_with($event->image_url,'http') ? $event->image_url : asset('storage/'.$event->image_url)) : 'https://picsum.photos/400/250?random='.$event->id;
+                // For the details popup
+                $evPhoto = $event->image_url ? $eventImg : null;
+                preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]+)/', $event->youtube_url ?? '', $eym);
+                $evYt   = $eym[1] ?? null;
+                $evHtml = \App\Support\RichText::clean($event->description);
             @endphp
             <div class="ev-card reveal reveal-delay-{{ $i%4+1 }}">
-                <div class="ev-img">
+                <div class="ev-img" style="cursor:pointer;" data-detail-open="ev-{{ $event->id }}">
                     <img src="{{ $eventImg }}" alt="{{ $event->heading }}">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
                     <span class="ev-badge">Event</span>
                 </div>
                 <div class="ev-body">
                     <p class="ev-cat">{{ $siteName }}</p>
-                    <h3 class="ev-title">{{ $event->heading }}</h3>
-                    <div class="ev-desc rich-text card-desc-truncated" id="evdesc-{{ $event->id }}">{!! $event->description !!}</div>
-                    <button class="card-read-more mt-2" onclick="toggleDesc('evdesc-{{ $event->id }}', this)">
-                        Read More <i class="fas fa-chevron-down text-[10px]"></i>
+                    <h3 class="ev-title"><a href="#" class="cd-title-link" data-detail-open="ev-{{ $event->id }}">{{ $event->heading }}</a></h3>
+                    <div class="ev-desc rich-text card-desc-truncated" id="evdesc-{{ $event->id }}">{!! $evHtml !!}</div>
+                    <button type="button" class="card-read-more mt-2" data-detail-open="ev-{{ $event->id }}">
+                        Read More <i class="fas fa-chevron-right text-[10px]"></i>
                     </button>
                 </div>
+                <template id="detail-ev-{{ $event->id }}">
+                    @if($evPhoto)
+                    <div class="an-m-media"><img src="{{ $evPhoto }}" alt="{{ $event->heading }}" onclick="imgLb(this)" data-caption="{{ $event->heading }}"></div>
+                    @endif
+                    @if($evYt)
+                    <div class="cd-m-video"><iframe src="https://www.youtube.com/embed/{{ $evYt }}" title="{{ $event->heading }}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+                    @endif
+                    <div class="an-m-content">
+                        <h2 class="an-m-title" id="detail-modal-title">{{ $event->heading }}</h2>
+                        @if($event->created_at)
+                        <div class="an-meta"><span class="an-chip"><i class="far fa-calendar"></i>Posted {{ $event->created_at->format('d M Y') }}</span></div>
+                        @endif
+                        @if($evHtml)
+                        <div class="an-desc rich-text">{!! $evHtml !!}</div>
+                        @endif
+                    </div>
+                </template>
             </div>
             @endforeach
         </div>
@@ -540,7 +584,10 @@
         @if($workVideos->count())
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             @foreach($workVideos as $i => $vid)
-            @php $ytId = $vid->youtube_id; @endphp
+            @php
+                $ytId   = $vid->youtube_id;
+                $wvHtml = \App\Support\RichText::clean($vid->description);
+            @endphp
             <div class="work-video-card group relative bg-gray-900 rounded-2xl overflow-hidden shadow-lg border border-white/8
                         hover:border-orange-500/45 hover:-translate-y-2 hover:shadow-orange-900/35 hover:shadow-2xl
                         transition-all duration-400 reveal reveal-delay-{{ $i%4+1 }}">
@@ -565,12 +612,12 @@
                 </div>
                 <div class="p-4">
                     <h3 class="text-white font-bold text-sm leading-snug mb-1.5 group-hover:text-orange-300 transition-colors">{{ $vid->title }}</h3>
-                    @if($vid->description)
+                    @if($wvHtml)
                     <div class="text-gray-400 text-xs rich-text-dark card-desc-truncated" id="wvdesc-{{ $vid->id }}">
-                        {!! $vid->description !!}
+                        {!! $wvHtml !!}
                     </div>
-                    <button class="card-read-more" onclick="event.stopPropagation(); toggleDesc('wvdesc-{{ $vid->id }}', this)">
-                        Read More <i class="fas fa-chevron-down text-[10px]"></i>
+                    <button type="button" class="card-read-more" data-detail-open="wv-{{ $vid->id }}">
+                        Read More <i class="fas fa-chevron-right text-[10px]"></i>
                     </button>
                     @endif
                     <div class="mt-3 flex items-center gap-1.5 text-orange-400 text-xs font-semibold cursor-pointer"
@@ -578,6 +625,20 @@
                         <i class="fas fa-play-circle text-sm"></i> Watch Now
                     </div>
                 </div>
+                <template id="detail-wv-{{ $vid->id }}">
+                    @if($ytId)
+                    <div class="cd-m-video"><iframe src="https://www.youtube.com/embed/{{ $ytId }}?rel=0" title="{{ $vid->title }}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+                    @endif
+                    <div class="an-m-content">
+                        <h2 class="an-m-title" id="detail-modal-title">{{ $vid->title }}</h2>
+                        @if($vid->created_at)
+                        <div class="an-meta"><span class="an-chip"><i class="far fa-calendar"></i>Posted {{ $vid->created_at->format('d M Y') }}</span></div>
+                        @endif
+                        @if($wvHtml)
+                        <div class="an-desc rich-text">{!! $wvHtml !!}</div>
+                        @endif
+                    </div>
+                </template>
             </div>
             @endforeach
         </div>
@@ -645,9 +706,12 @@
                 if (!$img) $img = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600&q=80';
                 $catColor = ['news'=>'bg-blue-600','tv'=>'bg-red-600','online'=>'bg-green-600','magazine'=>'bg-purple-600'][$cov->category] ?? 'bg-gray-600';
                 $catLabel = \App\Models\MediaCoverage::categories()[$cov->category] ?? 'News';
+                // For the details popup: real cover only (not the placeholder), cleaned description
+                $hmPhoto = $cov->cover_image_url ? (str_starts_with($cov->cover_image_url,'http') ? $cov->cover_image_url : asset('storage/'.$cov->cover_image_url)) : null;
+                $hmHtml  = \App\Support\RichText::clean($cov->description);
             @endphp
             <div class="media-card group flex flex-col reveal reveal-delay-{{ $i%3+1 }}">
-                <div class="relative overflow-hidden h-48 bg-gray-100">
+                <div class="relative overflow-hidden h-48 bg-gray-100" style="cursor:pointer;" data-detail-open="hm-{{ $cov->id }}">
                     <img src="{{ $img }}" alt="{{ $cov->title }}"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
@@ -664,14 +728,14 @@
                     </div>
                 </div>
                 <div class="p-5 flex flex-col flex-1">
-                    <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2">{{ $cov->title }}</h3>
-                    @if($cov->description)
+                    <h3 class="font-bold text-gray-900 text-sm leading-snug mb-2"><a href="#" class="cd-title-link" data-detail-open="hm-{{ $cov->id }}">{{ $cov->title }}</a></h3>
+                    @if($hmHtml)
                     <div class="flex-1 mb-3">
                         <div class="text-gray-500 text-xs rich-text card-desc-truncated" id="hmdesc-{{ $cov->id }}">
-                            {!! $cov->description !!}
+                            {!! $hmHtml !!}
                         </div>
-                        <button class="card-read-more" onclick="toggleDesc('hmdesc-{{ $cov->id }}', this)">
-                            Read More <i class="fas fa-chevron-down text-[10px]"></i>
+                        <button type="button" class="card-read-more" data-detail-open="hm-{{ $cov->id }}">
+                            Read More <i class="fas fa-chevron-right text-[10px]"></i>
                         </button>
                     </div>
                     @else
@@ -692,6 +756,34 @@
                         @endif
                     </div>
                 </div>
+                <template id="detail-hm-{{ $cov->id }}">
+                    @if($hmPhoto)
+                    <div class="an-m-media"><img src="{{ $hmPhoto }}" alt="{{ $cov->title }}" onclick="imgLb(this)" data-caption="{{ $cov->title }}"></div>
+                    @endif
+                    @if($cov->youtube_id)
+                    <div class="cd-m-video"><iframe src="https://www.youtube.com/embed/{{ $cov->youtube_id }}?rel=0" title="{{ $cov->title }}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+                    @endif
+                    <div class="an-m-content">
+                        <h2 class="an-m-title" id="detail-modal-title">{{ $cov->title }}</h2>
+                        <div class="an-meta">
+                            <span class="an-chip"><i class="fas fa-broadcast-tower"></i>{{ $cov->source_name }}</span>
+                            @if($cov->published_date)
+                            <span class="an-chip"><i class="far fa-calendar"></i>{{ $cov->published_date->format('d M Y') }}</span>
+                            @endif
+                            <span class="an-chip"><i class="fas fa-tag"></i>{{ $catLabel }}</span>
+                        </div>
+                        @if($hmHtml)
+                        <div class="an-desc rich-text">{!! $hmHtml !!}</div>
+                        @endif
+                        @if($cov->source_url)
+                        <div class="cd-m-actions">
+                            <a href="{{ $cov->source_url }}" target="_blank" rel="noopener noreferrer" class="cd-m-btn">
+                                <i class="fas fa-external-link-alt"></i> Read Article
+                            </a>
+                        </div>
+                        @endif
+                    </div>
+                </template>
             </div>
             @endforeach
         </div>
@@ -894,6 +986,7 @@
 </section>
 @endif
 
+@include('partials.detail-popup')
 @endsection
 
 @push('scripts')

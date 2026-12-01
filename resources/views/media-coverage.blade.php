@@ -105,6 +105,7 @@
     </div>
 </div>
 
+@include('partials.detail-popup')
 @endsection
 
 @push('scripts')
